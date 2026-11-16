@@ -21,10 +21,10 @@
 
 @font-face {
   font-family: "Alagard";
-  src: url("./fontes/alagard.woff") format("woff");
+  src: url("./fontes/alagard.woff2") format("woff2");
   font-weight: normal;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 
 @font-face {
@@ -32,7 +32,15 @@
   src: url("./fontes/PixelifySans.woff") format("woff");
   font-weight: normal;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  src: url("./fontes/DMSans.woff") format("woff");
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
 }
 
 * {
@@ -80,72 +88,218 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(12px, 4vw, 36px);
-  overflow: auto;
-  background-color: var(--cor-fundo);
-  background-image:
-    linear-gradient(0deg, transparent 95%, rgba(255, 255, 255, .035) 95%),
-    linear-gradient(90deg, transparent 95%, rgba(255, 255, 255, .035) 95%);
-  background-size: 16px 16px;
+  overflow: hidden;
+  background-color: #0b1026; 
 }
 
-.painel-inicial {
-  width: min(100%, 680px);
-  padding: clamp(18px, 4vw, 36px);
-  border: 4px solid var(--cor-branco);
-  outline: 4px solid var(--cor-contorno);
-  background: var(--cor-painel, var(--cor-roxo));
+.menu-background-animation {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  image-rendering: pixelated;
+  background:
+    radial-gradient(ellipse 70% 45% at 15% 90%, rgba(255, 127, 147, 0.16), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 90% 70%, rgba(155, 48, 192, 0.28), transparent 70%),
+    linear-gradient(
+      to bottom,
+      #2a0f4a 0%,   #2a0f4a 22%,
+      #240d40 22%,  #240d40 44%,
+      #1a0a33 44%,  #1a0a33 70%,
+      #12072a 70%,  #12072a 88%,
+      #0e0620 88%,  #0e0620 100%
+    );
+}
+
+.menu-background-animation::before,
+.menu-background-animation::after {
+  content: "";
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: #ffe08a;
   box-shadow:
-    inset 0 0 0 4px var(--cor-borda),
-    6px 6px 0 var(--cor-contorno);
-  text-align: center;
+    4px 0 #ffe08a, -4px 0 #ffe08a, 0 4px #ffe08a, 0 -4px #ffe08a,
+    8px 0 #fff3c4, -8px 0 #fff3c4, 0 8px #fff3c4, 0 -8px #fff3c4;
 }
 
-.sobretitulo {
-  margin-bottom: 10px;
-  font-size: clamp(.6rem, 1.7vw, .8rem);
-  letter-spacing: .12em;
+.menu-background-animation::before {
+  top: 22%;
+  left: 12%;
+  animation: sparkle 3s steps(4, end) infinite;
 }
 
-#telaInicial h1 {
-  margin-bottom: clamp(16px, 3vh, 26px);
-  font-family: "Alagard", monospace;
-  font-size: clamp(2rem, 7vw, 4.6rem);
-  font-weight: normal;
-  line-height: 1.12;
-  letter-spacing: clamp(-3px, -.4vw, -1px);
-  overflow-wrap: anywhere;
+.menu-background-animation::after {
+  top: 62%;
+  left: 88%;
+  animation: sparkle 4s steps(4, end) 1.5s infinite;
 }
 
-#botaoIniciar {
-  padding: .8em 1.8em;
-  border: 3px solid var(--cor-contorno);
+@keyframes sparkle {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50%      { opacity: 1;    transform: scale(1.25); }
+}
+
+.sky-stars,
+.sky-stars::before,
+.sky-stars::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: transparent;
+  will-change: opacity;
+}
+
+.sky-stars {
+  width: 3px;
+  height: 3px;
+  box-shadow:
+    6vw 8vh #fff,    14vw 32vh #ffe08a, 23vw 14vh #fff,    31vw 55vh #fff,
+    38vw 22vh #ffe08a, 47vw 7vh #fff,   55vw 41vh #fff,    63vw 18vh #ffe08a,
+    71vw 63vh #fff,  79vw 12vh #fff,    86vw 37vh #ffe08a, 94vw 52vh #fff,
+    9vw 71vh #fff,   27vw 82vh #ffe08a, 44vw 76vh #fff,    68vw 88vh #fff,
+    90vw 79vh #ffe08a;
+  animation: twinkle 1.8s steps(3, end) infinite alternate;
+}
+
+.sky-stars::before {
+  width: 2px;
+  height: 2px;
+  box-shadow:
+    3vw 20vh #fff,   11vw 48vh #cf8be8, 19vw 4vh #fff,     26vw 36vh #ff7f93,
+    34vw 68vh #fff,  41vw 29vh #cf8be8, 52vw 58vh #fff,    59vw 3vh #fff,
+    66vw 33vh #ff7f93, 74vw 47vh #fff,  82vw 25vh #cf8be8, 91vw 9vh #fff,
+    97vw 69vh #fff,  5vw 90vh #cf8be8,  36vw 93vh #fff,    61vw 72vh #ff7f93,
+    84vw 91vh #fff,  48vw 17vh #fff,    16vw 60vh #fff,    77vw 76vh #cf8be8;
+  opacity: 0.6;
+  animation: twinkle 2.6s steps(4, end) 0.8s infinite alternate;
+}
+
+.sky-stars::after {
+  width: 4px;
+  height: 4px;
+  box-shadow:
+    18vw 12vh #fff, 52vw 26vh #ffe08a, 73vw 54vh #fff, 33vw 79vh #ffe08a;
+  opacity: 0.9;
+  animation: twinkle 3.4s steps(3, end) 1.6s infinite alternate;
+}
+
+@keyframes twinkle {
+  0%   { opacity: 0.3; }
+  100% { opacity: 1; }
+}
+
+.shooting-star {
+  position: absolute;
+  top: 12%;
+  left: -160px;
+  width: 96px;
+  height: 4px;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0,    transparent 12px,
+    #9b30c0 12px,     #9b30c0 36px,
+    #cf8be8 36px,     #cf8be8 60px,
+    #ff7f93 60px,     #ff7f93 84px,
+    #ffffff 84px,     #ffffff 96px
+  );
+  transform: rotate(35deg) translateX(0);
+  animation: shoot 7s steps(40, end) infinite;
+  will-change: transform, opacity;
+}
+
+.shooting-star.star-2 {
+  top: 38%;
+  left: -200px;
+  width: 72px;
+  animation-duration: 9s;
+  animation-delay: 3.5s;
+}
+
+.shooting-star.star-3 {
+  top: 5%;
+  left: 25%;
+  width: 60px;
+  animation-duration: 11s;
+  animation-delay: 6s;
+}
+
+@keyframes shoot {
+  0%   { opacity: 0; transform: rotate(35deg) translateX(0); }
+  2%   { opacity: 1; }
+  14%  { opacity: 0; transform: rotate(35deg) translateX(900px); }
+  100% { opacity: 0; transform: rotate(35deg) translateX(900px); }
+}
+
+.menu-layout-grid {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: min(90%, 960px);
+  gap: clamp(30px, 6vw, 80px);
+  padding: clamp(20px, 4vw, 40px);
+}
+
+.menu-left-brand {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.game-title-image {
+  max-width: 80%;
+  width: min(100%, 420px);
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(4px 4px 0 rgba(11, 16, 38, 0.9));
+}
+
+.menu-right-actions {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(100%, 280px);
+  align-items: stretch;
+}
+
+.menu-right-actions button {
+  padding: .05em .8em;
+  border: 16px solid transparent;
   border-radius: 0;
-  background: var(--cor-botao);
-  color: var(--cor-contorno);
+  background: none;
+  border-image: url("assets/menu/botao.png") 8 fill / 16px / 0 stretch;
+  image-rendering: pixelated;
+  color: #613175;
+  font-family: "Pixelify Sans", monospace;
+  font-size: clamp(1.1rem, 2vw, 1.3rem);
   font-weight: 900;
-  box-shadow: 4px 4px 0 var(--cor-contorno);
-  transition: transform .08s, box-shadow .08s, background .08s;
+  text-align: center;
+  cursor: pointer;
 }
 
-#botaoIniciar:hover {
-  background: var(--cor-botao-hover);
+.menu-right-actions button:hover {
+  transform: translate(3px, 3px);
 }
 
-#botaoIniciar:active {
+.menu-right-actions button:active {
   transform: translate(3px, 3px);
   box-shadow: 1px 1px 0 var(--cor-contorno);
 }
 
-.instrucoes-iniciais,
-.instrucoes-mobile {
-  margin-top: 18px;
-  font-size: clamp(.65rem, 1.8vw, .82rem);
-  line-height: 1.7;
-}
-
-.instrucoes-mobile {
-  display: none;
+.menu-right-actions .instrucoes-iniciais {
+  margin-top: 10px;
+  font-size: clamp(.65rem, 1.4vw, .78rem);
+  line-height: 1.5;
+  color: #ddd;
+  text-align: center;
 }
 
 /* 3. AVISO DE ORIENTAÇÃO */
@@ -462,7 +616,7 @@ button:focus-visible {
   animation: girar 1.4s linear infinite;
 }
 
-/* 11. TELA FINAL */
+/* 11. TELA FINAL / CRÉDITOS */
 #endingOverlay {
   position: fixed;
   inset: 0;
@@ -479,45 +633,62 @@ button:focus-visible {
   display: none;
 }
 
-.ending-card {
-  width: min(100%, 520px);
-  padding: clamp(20px, 5vw, 38px);
-  border: 4px solid var(--cor-branco);
-  outline: 4px solid var(--cor-rosa);
-  background: var(--cor-roxo);
-  box-shadow: 8px 8px 0 var(--cor-contorno);
+/* Estilos de Créditos (Credits) estritos */
+.credits-container {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  background: #000000;
+  color: #FFFFFF;
+  font-family: "Pixelify Sans", monospace;
+  text-align: center;
 }
 
-.ending-card h2 {
-  margin: 10px 0 14px;
+.credits-scroll {
+  position: absolute;
+  width: 80%;
+  animation: scrollUp 25s linear forwards;
+}
+
+.credits-scroll h1 {
   font-family: "Alagard", monospace;
-  font-size: clamp(1.4rem, 5vw, 2.1rem);
+  font-size: 28px;
+  color: #FFB347;
+  margin-bottom: 30px;
 }
 
-.ending-card p {
-  line-height: 1.6;
-}
-
-.ending-stars {
-  color: var(--cor-laranja);
-  font-size: 2.5rem;
-}
-
-.ending-credits {
-  margin: 22px 0;
-  padding: 16px;
-  border-top: 2px solid var(--cor-rosa);
-  border-bottom: 2px solid var(--cor-rosa);
+.credits-scroll h2 {
   font-family: "Alagard", monospace;
-  line-height: 1.7;
+  font-size: 20px;
+  color: #8DFFB2;
+  margin-top: 40px;
+  margin-bottom: 15px;
 }
 
-.ending-card button {
-  padding: 10px 18px;
-  border: 3px solid var(--cor-contorno);
-  background: var(--cor-branco);
-  color: var(--cor-contorno);
-  font-weight: bold;
+.credits-scroll p {
+  font-size: 14px;
+  line-height: 1.8;
+  margin-bottom: 15px;
+  color: #DDDDDD;
+}
+
+#fecharCreditos {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  background: #8E44AD;
+  color: #FFF;
+  border: 2px solid #FFF;
+  padding: 10px 20px;
+  font-family: "Alagard", monospace;
+  cursor: pointer;
+  display: none;
 }
 
 /* 12. ANIMAÇÕES */
@@ -536,6 +707,11 @@ button:focus-visible {
   to {
     transform: rotate(360deg);
   }
+}
+
+@keyframes scrollUp {
+  0% { transform: translateY(100%); }
+  100% { transform: translateY(-130%); }
 }
 
 @keyframes finalEntrar {
@@ -584,19 +760,12 @@ button:focus-visible {
   }
 }
 
-
-/* =========================================
-   14. MOBILE EM PAISAGEM
-   Aproveitamento máximo da área disponível (Proporção Correta)
-========================================= */
-
+/* 14. MOBILE EM PAISAGEM */
 @media (orientation: landscape) {
-
   #container-jogo.modo-mobile,
   #container-jogo {
     position: fixed;
     inset: 0;
-
     display: flex;
     align-items: center;
     justify-content: center;
@@ -604,7 +773,6 @@ button:focus-visible {
     width: 100dvw;
     height: 100vh;
     height: var(--app-h, 100dvh);
-
     padding: 0;
     margin: 0;
     overflow: hidden;
@@ -616,44 +784,34 @@ button:focus-visible {
   #interface-jogo {
     position: absolute;
     inset: 0;
-
     display: block;
     width: 100%;
     height: 100%;
-
     max-width: none;
     max-height: none;
     margin: 0;
     padding: 0;
   }
 
-  /* CENÁRIO: MANTÉM A PROPORÇÃO SEM ESTICAR EXAGERADAMENTE */
   #container-jogo.modo-mobile #game-host,
   #game-host {
     position: relative !important;
     inset: auto !important;
     transform: none !important;
-
-    /* Define o tamanho máximo respeitando a proporção de 17:12 do jogo */
     width: auto !important;
     height: 100vh !important;
     height: var(--app-h, 100dvh) !important;
     aspect-ratio: 17 / 12 !important;
-
     max-width: 100vw !important;
     max-height: 100vh !important;
     max-height: var(--app-h, 100dvh) !important;
-
     margin: auto !important;
     padding: 0 !important;
-
     border: none !important;
     outline: none !important;
     box-shadow: none !important;
-
     flex: none !important;
     animation: none !important;
-
     overflow: hidden !important;
     z-index: 1;
   }
@@ -665,57 +823,40 @@ button:focus-visible {
     object-fit: contain !important;
   }
 
-  /* TÍTULO */
   #label-cenario {
     position: absolute;
-
     top: max(5px, env(safe-area-inset-top));
     left: 50%;
-
     z-index: 10;
-
     width: 65%;
     transform: translateX(-50%);
-
     font-size: clamp(10px, 2.1vw, 16px);
     pointer-events: none;
   }
 
-  /* INSTRUÇÕES */
   #label-instrucoes {
     display: none !important;
   }
 
-  /* AVISOS */
   #label-aviso {
     position: absolute;
-
     left: 50%;
     bottom: max(5px, env(safe-area-inset-bottom));
-
     z-index: 30;
-
     width: min(70%, 400px);
     transform: translateX(-50%);
-
     font-size: 10px;
     pointer-events: none;
   }
 
-  /* MISSÃO ATUAL */
   #painel-missoes {
     position: absolute;
-
     top: max(8px, env(safe-area-inset-top));
     left: max(8px, env(safe-area-inset-left));
-
     z-index: 25;
-
     width: fit-content;
     max-width: clamp(110px, 19vw, 165px);
-
     padding: 6px 8px;
-
     font-size: clamp(8px, 1.25vw, 10px);
     pointer-events: none;
   }
@@ -724,28 +865,20 @@ button:focus-visible {
     font-size: clamp(8px, 1.2vw, 9px);
   }
 
-  /* ALTERNAR MODO */
   #trocarModo {
     position: absolute;
-
     top: max(8px, env(safe-area-inset-top));
     right: max(8px, env(safe-area-inset-right));
-
     z-index: 35;
-
     padding: .55em .75em;
     font-size: clamp(9px, 1.3vw, 11px);
   }
 
-  /* DIRECIONAL */
   #controlesMobile .direcional {
     position: absolute;
-
     left: max(10px, env(safe-area-inset-left));
     bottom: max(10px, env(safe-area-inset-bottom));
-
     z-index: 40;
-
     gap: 5px;
   }
 
@@ -756,38 +889,29 @@ button:focus-visible {
   #controlesMobile button {
     width: clamp(38px, 6vw, 50px);
     height: clamp(38px, 6vw, 50px);
-
     font-size: clamp(16px, 2.2vw, 20px);
   }
 
   #botaoCentral {
     width: clamp(38px, 6vw, 50px);
     height: clamp(38px, 6vw, 50px);
-
     font-size: clamp(16px, 2.2vw, 20px);
   }
 
-  /* INTERAGIR */
   #controlesMobile .area-interacao {
     position: absolute;
-
     right: max(14px, env(safe-area-inset-right));
     bottom: max(14px, env(safe-area-inset-bottom));
-
     z-index: 40;
   }
 
   #controlesMobile #botaoInteragir {
     width: clamp(50px, 8vw, 68px);
     height: clamp(50px, 8vw, 68px); 
-
     font-size: clamp(20px, 3vw, 26px);
   }
 }
 
-/* PC (janela alta o bastante): o landscape acima tem fontes pensadas pro celular
-   (8-11px). Aqui os textos crescem junto com a altura da janela; o celular na
-   horizontal (altura <= 520px) continua com os valores originais. */
 @media (orientation: landscape) and (min-height: 521px) {
   #label-cenario {
     font-size: clamp(18px, 3vh, 32px);
@@ -814,8 +938,6 @@ button:focus-visible {
   }
 }
 
-/* Durante um minigame: esconde controles e textos. */
-/* visibility (e nao display) para o layout nao mudar e a tela do jogo manter o tamanho. */
 body.em-minigame #label-cenario,
 body.em-minigame #label-instrucoes,
 body.em-minigame #label-aviso,
@@ -823,5 +945,4 @@ body.em-minigame #painel-missoes,
 body.em-minigame #controlesMobile,
 body.em-minigame #trocarModo { visibility: hidden !important; }
 
-/* No minigame o canvas e suavizado ao escalar (texto nitido); no mapa segue pixelado. */
 body.em-minigame #game-host canvas { image-rendering: auto !important; }

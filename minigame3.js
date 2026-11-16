@@ -1,774 +1,412 @@
-class C1 extends Phaser.Scene {
+(() => {
+    "use strict";
 
-    constructor() {
-        super({ key: 'Menu' });
-    }
+    // MINIGAME 3 — CLASSIFICAÇÃO DAS MISTURAS
 
-    preload() {
-        this.load.image('botao','assets/botao.png');
-    }
+    const VIEW_WIDTH = 17 * 32;
+    const VIEW_HEIGHT = 12 * 32;
+    const SCENE_KEY = "MiniGame_misturas";
 
-    create() {
+    const COLORS = {
+        blue: 0x2D3A9F,
+        purple: 0x8E44AD,
+        pink: 0xFFB7B2,
+        white: 0xFFFFFF,
+        green: 0x65C18C,
+        red: 0xE66B6B,
+        orange: 0xFF8C00
+    };
 
-        const largura = this.scale.width;
-        const altura = this.scale.height;
+    const BUTTON_KEY = "mixtures_botao";
+    const BUTTON_PATH = "assets/sprites/mixtures/botao.png";
+    const BUTTON_SLICE = 9;
+    const BUTTON_TEXT_COLOR = "#3B0050";
 
-        /*
-        setOrigin(0,0.5) - esquerda
-        setOrigin(0.5) - centro
-        setOrigin(1,0.5) - direita
-        */
+    const FRAME_INNER = 22; // Alinhamento padrão da moldura
 
-        this.add.text(largura/2,200, 'Classificação das Misturas', {
-            fontFamily: 'Alagard',
-            fontSize: '80px',
-            color: '#FF8C00'
-        }).setOrigin(0.5);
+    const FONT_TITLE = '"Alagard", monospace';
+    const FONT_TEXT1 = '"Pixelify Sans", monospace'; // Para botões, contadores e elementos curtos
+    const FONT_TEXT2 = '"DM Sans", sans-serif';        // Apenas para textos longos (Instruções e Explicações)
 
-        this.botao = this.add.image(largura/2,700,'botao',);
+    const QUESTIONS = [
+        {
+            name: "Café coado",
+            image: "cafe",
+            answer: "homogenea",
+            explanation: "Parece uma coisa só! Depois de coado, a água e o café se misturam tão bem que você não consegue ver o pó separado."
+        },
+        {
+            name: "Salada de frutas",
+            image: "salada",
+            answer: "heterogenea",
+            explanation: "Dá para ver tudo separado! Você consegue enxergar cada pedaço de fruta diferente no pote."
+        },
+        {
+            name: "Suco de laranja com gelo",
+            image: "suco",
+            answer: "heterogenea",
+            explanation: "Mesmo que o suco pareça liso, dá para ver as pedras de gelo boiando nele. Como vemos partes diferentes, é heterogênea."
+        }
+    ];
 
-        this.botao.setInteractive({ useHandCursor: true });
+    class MixturesScene extends Phaser.Scene {
+        constructor() {
+            super({ key: SCENE_KEY });
+        }
 
-        this.botao.on('pointerover', () => {
+        init(data) {
+            this.dataForMinigame = data || {};
+            this.questionIndex = 0;
+            this.score = 0;
+            this.errors = 0;
+            this.answered = false;
+            this.closing = false;
+        }
 
-            this.tweens.add({
-                targets: this.botao,
-                scale: escala * 1.15,
-                duration: 200,
-                ease: 'Back.Out'
-            });
+        preload() {
+            this.load.image("mixtures_cafe", "assets/sprites/mixtures/cafe.png");
+            this.load.image("mixtures_salada", "assets/sprites/mixtures/salada.png");
+            this.load.image("mixtures_suco", "assets/sprites/mixtures/suco.png");
+            this.load.image(BUTTON_KEY, BUTTON_PATH);
+            this.load.image("mixtures_play", "assets/sprites/mixtures/play.png");
+        }
 
-            this.tweens.add({
-                targets: this.textoBotao,
-                scale: 1.15,
-                duration: 200,
-                ease: 'Back.Out'
-            });
+        create() {
+            const renderScale = window.ZOO_RENDER_SCALE || 1;
+            this.cameras.main.setZoom(renderScale).centerOn(VIEW_WIDTH / 2, VIEW_HEIGHT / 2);
 
-        });
+            this.keys = this.input.keyboard ? this.input.keyboard.addKeys({
+                esc: Phaser.Input.Keyboard.KeyCodes.ESC
+            }) : null;
 
-        this.botao.on('pointerout', () => {
+            this.drawPicnicBackground();
+            this.drawFrame();
+            this.showInstructions();
+        }
 
-            this.tweens.add({
-                targets: this.botao,
-                scale: escala,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-            this.tweens.add({
-                targets: this.textoBotao,
-                scale: 1,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-        });
-
-
-        this.botao.on('pointerdown', () => {
-            this.scene.start('explicacao');
-        });
-
-        const escala = Math.min(
-            300 / this.botao.width,
-            300 / this.botao.height
-        );
-
-        this.botao.setScale(escala);
-
-        this.textoBotao = this.add.text(largura / 2,700,'Começar',{
-            fontFamily: 'Pixelify Sans',
-            fontSize: '50px',
-            color: '#FFFFFF'
-        }).setOrigin(0.5);
-    }
-}
-
-
-class C2 extends Phaser.Scene {
-
-    constructor() {
-        super({ key: 'explicacao' });
-    }
-
-    preload() {
-        
-        this.load.image('botao','assets/botao.png');
-
-    }
-
-    create() {
-
-        const largura = this.scale.width;
-        const altura = this.scale.height;
-
-        this.add.text(largura/2,150, 'Como Jogar', {
-            fontFamily: 'Alagard',
-            fontSize: '80px',
-            color: '#FF8C00'
-        }).setOrigin(0.5);
-
-        this.add.rectangle(330, 500, 470, 430, 0x24316F, 1)
-        .setStrokeStyle(3, 0x8E44AD);
-
-        this.add.text(330, 360, 'Objetivo', {
-            fontFamily: 'Alagard',
-            fontSize: '45px',
-            color: '#FF8C00'
-        }).setOrigin(0.5);
-
-        this.add.text(330,490, 'Observe os alimentos apresentados \n' + 'e identifique o tipo de mistura', {
-            fontFamily: 'Pixelify Sans',
-            fontSize: '30px',
-            color: '#ffffff',
-            align: 'center'
-        }).setOrigin(0.5);
-
-        this.add.rectangle(870, 500, 470, 430, 0x24316F, 1)
-        .setStrokeStyle(3, 0x8E44AD);
-
-        this.add.text(870, 360, 'Tipos de mistura', {
-            fontFamily: 'Alagard',
-            fontSize: '45px',
-            color: '#FF8C00'
-         }).setOrigin(0.5);
-
-        this.add.rectangle(870, 470, 400, 120, 0x34458B, 1);
-
-        this.add.text(870, 445, 'Homogênea', {
-            fontFamily: 'Pixelify Sans',
-            fontSize: '35px',
-            color: '#FF8C00'
-        }).setOrigin(0.5);
-
-        this.add.text(870, 495, 'Apresenta uma única fase.', {
-            fontFamily: 'Pixelify Sans',
-            fontSize: '25px',
-            color: '#FFFFFF'
-        }).setOrigin(0.5);
-
-        this.add.rectangle(870, 630, 400, 120, 0x34458B, 1);
-
-        this.add.text(870, 605, 'Heterogênea', {
-            fontFamily: 'Pixelify Sans',
-            fontSize: '35px',
-            color: '#FF8C00'
-        }).setOrigin(0.5);
-
-        this.add.text(870, 655, 'Apresenta duas ou mais fases.', {
-            fontFamily: 'Pixelify Sans',
-            fontSize: '25px',
-            color: '#FFFFFF'
-        }).setOrigin(0.5);
-
-        this.botao = this.add.image(largura/2,800,'botao',);
-
-        this.botao.setInteractive({ useHandCursor: true });
-
-        this.botao.on('pointerover', () => {
-
-            this.tweens.add({
-                targets: this.botao,
-                scale: escala * 1.15,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-            this.tweens.add({
-                targets: this.textoBotao,
-                scale: 1.15,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-        });
-
-        this.botao.on('pointerout', () => {
-
-            this.tweens.add({
-                targets: this.botao,
-                scale: escala,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-            this.tweens.add({
-                targets: this.textoBotao,
-                scale: 1,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-        });
-
-        this.botao.on('pointerdown', () => {
-            this.scene.start('f1');
-        });
-
-        const escala = Math.min(
-            300 / this.botao.width,
-            300 / this.botao.height
-        );
-
-        this.botao.setScale(escala);
-
-        this.textoBotao = this.add.text(largura / 2,800,'Começar',{
-            fontFamily: 'Pixelify Sans',
-            fontSize: '50px',
-            color: '#FFFFFF'
-        }).setOrigin(0.5);
-    }
-
-}
-
-class C3 extends Phaser.Scene {
-
-    constructor() {
-        super({ key: 'f1' });
-    }
-
-    preload() {
-        this.load.image('botao', 'assets/botao.png');
-        this.load.image('cafe', 'assets/cafe.png');
-        this.load.image('salada', 'assets/salada.png');
-        this.load.image('suco', 'assets/suco.png');
-    }
-
-    create() {
-
-        
-        const largura = this.scale.width;
-        const altura = this.scale.height;
-
-        this.perguntas = [
-
-            {
-                nome:'Café',
-                imagem: 'cafe',
-                resposta: 'Homogênea',
-                explicacao: 'Classificação correta: Homogênea.\n\n' +
-                'O café coado é uma mistura homogênea  \n' + 'porque as substâncias extraídas do pó ficam distribuídas uniformementes.',
-                explicacaoX: 600,
-                explicacaoY: 650,
-            },
-            
-            {
-                nome:'Salada',
-                imagem: 'salada',
-                resposta: 'Heterogênea',
-                explicacao: 'Classificação correta: Heterogênea.\n\n' +
-                'A salada de frutas é heterogênea \n' + 'porque conseguimos identificar diferentes componentes.',
-                explicacaoX: 450,
-                explicacaoY: 650,
-            },
-
-            {
-                nome:'suco de laranja',
-                imagem: 'suco',
-                resposta: 'Heterogênea',
-                explicacao: 'Classificação correta: Heterogênea.\n\n' +
-                'O suco de laranja é heterogêneo \n' + 'porque conseguimos identificar diferentes componentes, como o gelo.',
-                explicacaoX: 550 ,
-                explicacaoY: 650,
+        update() {
+            if (this.keys && Phaser.Input.Keyboard.JustDown(this.keys.esc)) {
+                this.close(false);
             }
-        ]
+        }
 
-        this.i = 0;
-        this.acertos = 0;
-        this.respondeu = false;
+        drawPicnicBackground() {
+            // Desenha a toalha de piquenique quadriculada
+            const graphics = this.add.graphics();
+            graphics.fillStyle(0xE8D7B5, 1);
+            graphics.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
 
-        this.add.text(largura/2,100, 'Classifique a comida!',{
-                fontSize: '60px',
-                color: '#FF8C00',
-                fontFamily: 'Alagard'
+            const cell = 24;
+            for (let row = 0; row < Math.ceil(VIEW_HEIGHT / cell); row += 1) {
+                for (let col = 0; col < Math.ceil(VIEW_WIDTH / cell); col += 1) {
+                    const color = (row + col) % 2 === 0 ? 0xF7F0DD : 0xB85459;
+                    graphics.fillStyle(color, 1);
+                    graphics.fillRect(col * cell, row * cell, cell, cell);
+                }
+            }
+
+            // Camada sutil de escurecimento para dar contraste aos elementos do jogo
+            graphics.fillStyle(0x24316F, 0.35);
+            graphics.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
+
+            // Moldura externa temática
+            this.add.rectangle(VIEW_WIDTH / 2, VIEW_HEIGHT / 2, VIEW_WIDTH - 28, VIEW_HEIGHT - 28, COLORS.blue)
+                .setStrokeStyle(4, COLORS.white);
+            this.add.rectangle(VIEW_WIDTH / 2, VIEW_HEIGHT / 2, VIEW_WIDTH - 44, VIEW_HEIGHT - 44, COLORS.purple, 0.65)
+                .setStrokeStyle(2, COLORS.pink);
+        }
+
+        drawFrame() {
+            // Botão fechar "X" posicionado no canto superior esquerdo
+            this.exitButton = this.makeButton(FRAME_INNER + 6 + 17, FRAME_INNER + 6 + 17, "X", () => this.close(false), {
+                width: 34,
+                height: 34,
+                fontSize: "16px"
+            });
+            this.exitButton.button.setDepth(100);
+            this.exitButton.text.setDepth(101);
+        }
+
+        makeText(x, y, content, style = {}) {
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => {
+                    if (text && text.active) {
+                        text.updateText();
+                    }
+                });
+            }
+            const displayScale = this.scale.displaySize.width / VIEW_WIDTH;
+            const resolution = Math.min(4, Math.max(2,
+                Math.ceil(displayScale * (window.devicePixelRatio || 1))));
+
+            const text = this.add.text(x, y, content, {
+                fontFamily: FONT_TEXT1,
+                fontSize: "12px",
+                color: "#FFFFFF",
+                align: "center",
+                ...style
+            }).setOrigin(0.5).setResolution(resolution);
+
+            text.texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
+
+            return text;
+        }
+
+        makeButton(x, y, label, onClick, { width, height = 40, fontSize = "11px", iconKey = null } = {}) {
+            const text = this.makeText(0, 0, label, {
+                fontFamily: FONT_TEXT1,
+                fontSize,
+                color: BUTTON_TEXT_COLOR
             }).setOrigin(0.5);
 
-        this.add.rectangle(largura/2, 325, 310, 310, 0x24316F, 1)
-        .setStrokeStyle(3, 0xFF8C00);
+            const hasIcon = !!iconKey && this.textures.exists(iconKey);
+            const w = Math.max(BUTTON_SLICE * 2, width || Math.ceil(text.width) + (hasIcon ? 50 : 40));
+            const h = Math.max(BUTTON_SLICE * 2, height);
 
-        // this.add.rectangle(largura/2, altura/2, 1, 1000, 0x24316F, 1)
-        // .setStrokeStyle(3, 0xFF8C00);
-
-        this.imagem = this.add.image(
-            largura/2,
-            325,
-            'cafe',
-        );
-
-        const escalaf = Math.min(
-            300 / this.imagem.width,
-            300 / this.imagem.height
-        );
-
-        this.imagem.setScale(escalaf);
-
-        this.nome = this.add.text(largura/2,525, 'Café',{
-                fontSize: '65px',
-                color: '#ffffff',
-                fontFamily: 'Alagard'
-            }).setOrigin(0.5);
-
-        //botao1
-
-        this.rec = this.add.rectangle(600, 650, 1150, 200, 0x24316F, 1)
-        .setStrokeStyle(3, 0xFF8C00);
-
-        this.rec.setVisible(false);
-
-        this.botao1 = this.add.image(400,700,'botao',);
-
-        this.botao1.setInteractive({ useHandCursor: true });
-
-        this.botao1.on('pointerover', () => {
-
-            this.tweens.add({
-                targets: this.botao1,
-                scale: escala1 * 1.15,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-            this.tweens.add({
-                targets: this.textoBotao1,
-                scale: 1.15,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-        });
-
-        this.botao1.on('pointerout', () => {
-
-            this.tweens.add({
-                targets: this.botao1,
-                scale: escala1,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-            this.tweens.add({
-                targets: this.textoBotao1,
-                scale: 1,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-        });
-
-        this.botao1.on('pointerdown', () => {
-            this.verificarResposta('Homogênea');
-        });
-
-        const escala1 = Math.min(
-            300 / this.botao1.width,
-            300 / this.botao1.height
-        );
-
-        this.botao1.setScale(escala1);
-
-        this.textoBotao1 = this.add.text(400,700,'Homogênea',{
-            fontFamily: 'Pixelify Sans',
-            fontSize: '50px',
-            color: '#FFFFFF'
-        }).setOrigin(0.5);
-  
-        var x1 = this.botao1.x + this.botao1.width;
-
-        this.botao2 = this.add.image(x1 + 12,700,'botao',);
-
-        this.botao2.setInteractive({ useHandCursor: true });
-
-        this.botao2.on('pointerover', () => {
-
-            this.tweens.add({
-                targets: this.botao2,
-                scale: escala2 * 1.15,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-            this.tweens.add({
-                targets: this.textoBotao2,
-                scale: 1.15,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-        });
-
-        this.botao2.on('pointerout', () => {
-
-            this.tweens.add({
-                targets: this.botao2,
-                scale: escala2,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-            this.tweens.add({
-                targets: this.textoBotao2,
-                scale: 1,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-        });
-
-        this.botao2.on('pointerdown', () => {
-            this.verificarResposta('Heterogênea');
-        });
-
-        const escala2 = Math.min(
-            300 / this.botao1.width,
-            300 / this.botao1.height
-        );
-
-        this.botao2.setScale(escala2);
-
-        this.textoBotao2 = this.add.text(x1 + 12,700,'Heterogênea',{
-            fontFamily: 'Pixelify Sans',
-            fontSize: '50px',
-            color: '#FFFFFF'
-        }).setOrigin(0.5);
-
-
-        this.botaop = this.add.image(1050,850,'botao',);
-
-        this.botaop.setInteractive({ useHandCursor: true });
-
-        this.botaop.on('pointerover', () => {
-
-            this.tweens.add({
-                targets: this.botaop,
-                scale: escalap * 1.15,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-            this.tweens.add({
-                targets: this.textoBotaop,
-                scale: 1.15,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-        });
-
-        this.botaop.on('pointerout', () => {
-
-            this.tweens.add({
-                targets: this.botaop,
-                scale: escalap,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-            this.tweens.add({
-                targets: this.textoBotaop,
-                scale: 1,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-        });
-
-        this.botaop.on('pointerdown', () => {
-            this.proximaPergunta();
-        });
-
-        const escalap = Math.min(
-            250 / this.botao1.width,
-            250 / this.botao1.height
-        );
-
-        this.botaop.setScale(escalap);
-
-        this.textoBotaop = this.add.text(1050,850,'',{
-            fontFamily: 'Pixelify Sans',
-            fontSize: '50px',
-            color: '#FFFFFF'
-        }).setOrigin(0.5);
-
-        this.botaop.setVisible(false);
-        this.textoBotaop.setVisible(false);
-
-        this.resultado = this.add.text(largura/2,525,'',{
-                fontSize: '50px',
-                color: '#ffffff',
-                fontFamily: 'Alagard'
+            let slice;
+            if (this.textures.exists(BUTTON_KEY)) {
+                slice = this.add.nineslice(0, 0, BUTTON_KEY, undefined, w, h,
+                    BUTTON_SLICE, BUTTON_SLICE, BUTTON_SLICE, BUTTON_SLICE);
+            } else {
+                slice = this.add.rectangle(0, 0, w, h, 0x8E44AD, 1).setStrokeStyle(2, COLORS.white);
             }
-        ).setOrigin(0.5);
 
-        this.resultado.setVisible(false);
-
-        this.explicacao = this.add.text(600, 650,'',{
-                fontSize: '35px',
-                color: '#ffffff',
-                fontFamily: 'Alagard'
+            const children = [slice, text];
+            let icon = null;
+            if (hasIcon) {
+                icon = this.add.image(-w / 2 + 20, 0, iconKey).setDisplaySize(16, 16).setOrigin(0.5);
+                text.setX(10);
+                children.push(icon);
             }
-        ).setOrigin(0.5);
 
-        this.explicacao.setVisible(false);
-  
-    }
+            const button = this.add.container(x, y, children).setSize(w, h);
+            button.setInteractive({ useHandCursor: true });
+            button.on("pointerdown", onClick);
 
-    verificarResposta(resposta){
-
-        if (this.respondeu) {
-            return;
+            if (this.screenObjects) {
+                this.screenObjects.push(button);
+            }
+            return { button, text, icon };
         }
 
-        this.respondeu = true;
-
-        const pergunta = this.perguntas[this.i];
-
-        if(resposta === pergunta.resposta){
-            
-            this.acertos++;
-
-            this.resultado.setText('Você acertou!');
-            this.resultado.setColor('#00ff00');
-
-        } else{
-
-            this.resultado.setText('Você errou!');
-            this.resultado.setColor('#ff0000');
-
+        clearScreen() {
+            if (this.screenObjects) {
+                this.screenObjects.forEach((object) => object.destroy());
+            }
+            this.screenObjects = [];
         }
 
-        this.textoBotao1.setVisible(false);
-        this.botao1.setVisible(false);
-        this.textoBotao2.setVisible(false);
-        this.botao2.setVisible(false);
-        this.nome.setVisible(false);
-
-        this.explicacao.setText(pergunta.explicacao);
-            
-        this.explicacao.setPosition(
-            pergunta.explicacaoX,
-            pergunta.explicacaoY
-        );    
-
-        this.rec.setVisible(true);
-        this.resultado.setVisible(true);
-        
-        this.explicacao.setAlpha(0);
-        this.explicacao.setVisible(true);
-
-        this.tweens.add({
-            targets: this.explicacao,
-            alpha: 1,
-            duration: 600,
-            ease: 'Sine.Out'
-        });
-
-        if (this.i === this.perguntas.length - 1) {
-        this.textoBotaop.setText('Concluir');
-        } else {
-        this.textoBotaop.setText('Avançar');
+        keep(object) {
+            this.screenObjects.push(object);
+            return object;
         }
 
-        this.botaop.setVisible(true);
-        this.textoBotaop.setVisible(true);
-    }
+        showInstructions() {
+            this.clearScreen();
 
-    proximaPergunta(){
-
-        if(this.i <  this.perguntas.length - 1){
-            this.i ++;
-
-            this.mostrarPergunta();
-
-        } else {
-
-            this.scene.start('final', {
-                acertos: this.acertos,
-                total: this.perguntas.length
+            const title = this.makeText(VIEW_WIDTH / 2, 56, "CLASSIFICAÇÃO DAS MISTURAS", {
+                fontFamily: FONT_TITLE,
+                fontSize: "16px",
+                color: "#FFFFFF"
             });
-        
+            this.keep(title);
+
+            this.keep(this.add.rectangle(VIEW_WIDTH / 2, 195, 430, 180, 0x24316F, 0.9)
+                .setStrokeStyle(2, COLORS.pink));
+
+            this.keep(this.makeText(VIEW_WIDTH / 2, 125, "Como jogar", {
+                fontFamily: FONT_TITLE,
+                fontSize: "14px",
+                color: "#FFB347"
+            }));
+
+            // Usando FONT_TEXT2 (DM Sans) para as instruções longas
+            this.keep(this.makeText(VIEW_WIDTH / 2, 195,
+                `Observe a imagem e escolha uma das duas opções na parte inferior da tela.\n\n` +
+                `HOMOGÊNEA: apresenta uma única fase.\n` +
+                `HETEROGÊNEA: apresenta duas ou mais fases.\n\n` +
+                `Após responder, leia a explicação. É necessário acertar todos os itens para avançar.`, {
+                fontFamily: FONT_TEXT2,
+                fontSize: "11px",
+                lineSpacing: 4,
+                wordWrap: { width: 390 }
+            }));
+
+            this.makeButton(VIEW_WIDTH / 2, 333, "COMEÇAR", () => {
+                this.questionIndex = 0;
+                this.score = 0;
+                this.errors = 0;
+                this.showQuestion();
+            }, { width: 150, height: 42, iconKey: "mixtures_play" });
+        }
+
+        showQuestion() {
+            this.clearScreen();
+            this.answered = false;
+            const question = QUESTIONS[this.questionIndex];
+
+            this.keep(this.makeText(VIEW_WIDTH / 2, 46,
+                `CLASSIFIQUE O ITEM  ${this.questionIndex + 1}/${QUESTIONS.length}`, {
+                fontFamily: FONT_TITLE, fontSize: "16px", color: "#FFFFFF"
+            }));
+
+            this.keep(this.makeText(VIEW_WIDTH / 2, 70,
+                `Acertos: ${this.score}   |   Erros: ${this.errors}`, { fontFamily: FONT_TEXT1, fontSize: "11px", color: "#FFB347" }));
+
+            // Card e imagem ampliados na tela de seleção
+            this.keep(this.add.rectangle(VIEW_WIDTH / 2, 174, 230, 174, 0x24316F, 0.9)
+                .setStrokeStyle(2, COLORS.pink));
+            this.addQuestionImage(question, VIEW_WIDTH / 2, 154, 118);
+
+            this.keep(this.makeText(VIEW_WIDTH / 2, 238, question.name, {
+                fontFamily: FONT_TITLE, fontSize: "14px", color: "#FFFFFF",
+                wordWrap: { width: 210 }
+            }));
+
+            this.keep(this.makeText(VIEW_WIDTH / 2, 280, "Escolha a classificação:", {
+                fontFamily: FONT_TEXT1, fontSize: "10px", color: "#FFE7B5"
+            }));
+
+            this.makeButton(145, 328, "HOMOGÊNEA", () => this.checkAnswer("homogenea"), { width: 135, height: 42 });
+            this.makeButton(399, 328, "HETEROGÊNEA", () => this.checkAnswer("heterogenea"), { width: 135, height: 42 });
+        }
+
+        addQuestionImage(question, x, y, maxSize) {
+            const imageKey = `mixtures_${question.image}`;
+            if (this.textures.exists(imageKey)) {
+                const image = this.add.image(x, y, imageKey).setDepth(10);
+                image.setScale(Math.min(maxSize / image.width, maxSize / image.height));
+                this.keep(image);
+                return image;
+            }
+            const fallback = this.add.rectangle(x, y, maxSize * 0.8, maxSize * 0.8,
+                0x8E44AD, 1).setStrokeStyle(2, COLORS.white);
+            this.keep(fallback);
+            this.keep(this.makeText(x, y, "ITEM", {
+                fontFamily: FONT_TITLE, fontSize: "11px", color: "#FFFFFF"
+            }));
+            return fallback;
+        }
+
+        checkAnswer(answer) {
+            if (this.answered) return;
+            this.answered = true;
+
+            const question = QUESTIONS[this.questionIndex];
+            const correct = answer === question.answer;
+            if (correct) this.score += 1;
+            else this.errors += 1;
+
+            this.showFeedback(correct, question.explanation);
+        }
+
+        showFeedback(correct, explanation) {
+            const question = QUESTIONS[this.questionIndex];
+            this.clearScreen();
+
+            this.keep(this.makeText(VIEW_WIDTH / 2, 48, "EXPLICAÇÃO", {
+                fontFamily: FONT_TITLE, fontSize: "16px", color: "#FFFFFF"
+            }));
+
+            this.keep(this.makeText(VIEW_WIDTH / 2, 74,
+                correct ? "VOCÊ ACERTOU! +1 PONTO" : "RESPOSTA INCORRETA", {
+                fontFamily: FONT_TITLE, fontSize: "12px",
+                color: correct ? "#8DFFB2" : "#FFAAAA"
+            }));
+
+            this.keep(this.add.rectangle(145, 185, 176, 175, 0x24316F, 0.9)
+                .setStrokeStyle(2, COLORS.pink));
+            this.addQuestionImage(question, 145, 160, 95);
+
+            this.keep(this.makeText(145, 235, question.name, {
+                fontFamily: FONT_TITLE, fontSize: "11px", color: "#FFFFFF",
+                wordWrap: { width: 155 }
+            }));
+
+            this.keep(this.add.rectangle(378, 185, 280, 175, 0x202B5C, 0.95)
+                .setStrokeStyle(2, correct ? COLORS.green : COLORS.red));
+
+            this.keep(this.makeText(378, 128,
+                question.answer === "homogenea" ? "HOMOGÊNEA" : "HETEROGÊNEA", {
+                fontFamily: FONT_TITLE, fontSize: "13px",
+                color: question.answer === "homogenea" ? "#A9E5FF" : "#FFD18A"
+            }));
+
+            // Usando FONT_TEXT2 (DM Sans) para o texto explicativo longo
+            this.keep(this.makeText(378, 192, explanation, {
+                fontFamily: FONT_TEXT2, fontSize: "11px", lineSpacing: 4, wordWrap: { width: 238 }
+            }));
+
+            const label = this.questionIndex === QUESTIONS.length - 1
+                ? "VER RESULTADO" : "PRÓXIMO ITEM";
+
+            this.makeButton(VIEW_WIDTH / 2, 337, label, () => {
+                this.questionIndex += 1;
+                if (this.questionIndex < QUESTIONS.length) this.showQuestion();
+                else this.showResult();
+            }, { width: 175, height: 42 });
+        }
+
+        showResult() {
+            this.clearScreen();
+            const allCorrect = this.errors === 0 && this.score === QUESTIONS.length;
+
+            this.keep(this.makeText(VIEW_WIDTH / 2, 58,
+                allCorrect ? "DESAFIO CONCLUÍDO!" : "QUASE LÁ!", {
+                fontFamily: FONT_TITLE,
+                fontSize: "20px",
+                color: allCorrect ? "#8DFFB2" : "#FFB7B2"
+            }));
+
+            this.keep(this.add.rectangle(VIEW_WIDTH / 2, 190, 420, 170, 0x24316F, 0.9)
+                .setStrokeStyle(2, allCorrect ? COLORS.green : COLORS.orange));
+
+            this.keep(this.makeText(VIEW_WIDTH / 2, 135,
+                `Pontuação: ${this.score}/${QUESTIONS.length}`, {
+                fontFamily: FONT_TITLE, fontSize: "16px", color: "#FFFFFF"
+            }));
+
+            // Usando FONT_TEXT2 (DM Sans) para a mensagem descritiva do resultado
+            this.keep(this.makeText(VIEW_WIDTH / 2, 205,
+                allCorrect
+                    ? "Você classificou todos os itens corretamente!\nA história pode continuar."
+                    : "Você precisa acertar todos os itens para avançar.\nTente novamente e revise as explicações!", {
+                fontFamily: FONT_TEXT2,
+                fontSize: "11px",
+                lineSpacing: 5,
+                wordWrap: { width: 370 }
+            }));
+
+            if (allCorrect) {
+                this.makeButton(VIEW_WIDTH / 2, 322, "CONTINUAR", () => this.close(true), { width: 160, height: 42 });
+            } else {
+                this.makeButton(175, 322, "TENTAR NOVAMENTE", () => {
+                    this.questionIndex = 0;
+                    this.score = 0;
+                    this.errors = 0;
+                    this.showQuestion();
+                }, { width: 180, height: 42 });
+
+                this.makeButton(390, 322, "SAIR", () => this.close(false), { width: 100, height: 42 });
+            }
+        }
+
+        close(completed) {
+            if (this.closing) return;
+            this.closing = true;
+            this.game.events.emit("minigame:closed", "mixtures", completed);
+            this.scene.stop();
+            this.scene.resume("MainScene");
         }
     }
 
-    mostrarPergunta() {
-
-        const pergunta = this.perguntas[this.i];
-
-        this.imagem.setTexture(pergunta.imagem);
-
-        const escalaf = Math.min(
-            300 / this.imagem.width,
-            300 / this.imagem.height
-        );
-
-        this.imagem.setScale(escalaf);
-
-        this.nome.setText(pergunta.nome);
-
-        this.resposta = pergunta.resposta;
-
-        this.respondeu = false;
-
-        this.textoBotao1.setVisible(true);
-        this.botao1.setVisible(true);
-        this.textoBotao2.setVisible(true);
-        this.botao2.setVisible(true);
-        this.nome.setVisible(true);
-
-        this.rec.setVisible(false);
-        this.resultado.setVisible(false);
-        this.explicacao.setVisible(false);
-
-        this.botaop.setVisible(false);
-        this.textoBotaop.setVisible(false);
-
-        this.mostrarPergunta();
-    }
-}
-
-class C4 extends Phaser.Scene{
-    
-    constructor() {
-        super({ key: 'final' });
-    }
-
-    init(data) {
-        this.acertos = data.acertos;
-        this.total = data.total;
-    }
-
-
-    preload() {
-
-        this.load.image('botao','assets/botao.png');
-        
-    }
-
-    create() {
-        const largura = this.scale.width;
-        const altura = this.scale.height;
-
-        const porcentagem = Math.round(
-            (this.acertos / this.total) * 100
-        );
-
-        this.add.text(largura/2, 120, 'Resultado Final!', {
-            fontSize: '60px',
-            color: '#FF8C00',
-            fontFamily: 'Alagard'
-        }).setOrigin(0.5);
-
-        this.add.text(largura/2, 240,
-            'Você acertou ' + this.acertos +
-            ' de ' + this.total + ' perguntas!', {
-            fontSize: '40px',
-            color: '#FFFFFF',
-            fontFamily: 'Alagard'
-        }).setOrigin(0.5);
-
-        this.add.text(largura/2, 330,
-            'Aproveitamento: ' + porcentagem + '%', {
-            fontSize: '40px',
-            color: '#00FF00',
-            fontFamily: 'Alagard'
-        }).setOrigin(0.5);
-
-        this.botao = this.add.image(largura/2,700,'botao',);
-
-        this.botao.setInteractive({ useHandCursor: true });
-
-        this.botao.on('pointerover', () => {
-
-            this.tweens.add({
-                targets: this.botao,
-                scale: escala * 1.15,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-            this.tweens.add({
-                targets: this.textoBotao,
-                scale: 1.15,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-        });
-
-        this.botao.on('pointerout', () => {
-
-            this.tweens.add({
-                targets: this.botao,
-                scale: escala,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-            this.tweens.add({
-                targets: this.textoBotao,
-                scale: 1,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-        });
-
-
-        this.botao.on('pointerdown', () => {
-            this.scene.start('f1');
-        });
-
-        const escala = Math.min(
-            400 / this.botao.width,
-            150 / this.botao.height
-        );
-
-        this.botao.setScale(escala);
-
-        this.textoBotao = this.add.text(largura / 2,700,'Jogar novamente',{
-            fontFamily: 'Pixelify Sans',
-            fontSize: '50px',
-            color: '#FFFFFF'
-        }).setOrigin(0.5);
-
-        
-        this.botao4 = this.add.text(50, 50,
-            'X', {
-            fontSize: '35px',
-            color: '#FFFFFF',
-            fontFamily: 'TypeWriter',
-            backgroundColor: '#8E44AD',
-            padding: { x: 20, y: 10 }
-        }).setOrigin(0.5);
-
-        this.botao4.setInteractive({ useHandCursor: true });
-
-        
-
-        this.botao4.on('pointerdown', () => {
-            this.scene.start('Menu');
+    window.MINIGAME_SCENES = window.MINIGAME_SCENES || [];
+    const alreadyRegistered = window.MINIGAME_SCENES.some((item) => item.id === "mixtures");
+    if (!alreadyRegistered) {
+        window.MINIGAME_SCENES.push({
+            id: "mixtures",
+            key: SCENE_KEY,
+            scene: MixturesScene
         });
     }
-}
-
-var config = {
-
-    type: Phaser.AUTO,
-
-    width: 1200,
-    height: 900,
-
-    parent: 'game-container',
-
-    backgroundColor: '#2D3A8F',
-
-    scale: {
-        mode: Phaser.Scale.NONE,
-        autoCenter: Phaser.Scale.CENTER_BOTH
-    },
-
-    scene: [C1, C2, C3, C4]
-
-};
-
-var game = new Phaser.Game(config); 
+})();

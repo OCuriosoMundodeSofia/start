@@ -1,16 +1,6 @@
 /*
  * O CURIOSO MUNDO DE SOFIA
  * Script principal do jogo (Phaser).
- *
- * GUIA RÁPIDO PARA A EQUIPE:
- * 1. Cenários e objetos: procure por MAPS (principalmente o mapa "zoo").
- * 2. Sprites e animações da Sofia: procure por CHARACTER_SPRITES.
- * 3. Imagens de pisos e objetos: procure por TILE_ASSETS e OBJECT_ASSETS.
- * 4. Regras das missões: procure por interact() e onMinigameClosed().
- * 5. Integração dos minigames: mantenha os eventos documentados na seção 5.
- *
- * A organização abaixo mantém o jogo em um único arquivo para preservar
- * a forma atual de carregamento pelo index.html.
  */
 (() => {
   "use strict";
@@ -27,7 +17,7 @@
   const RENDER_SCALE = 2;
   window.ZOO_RENDER_SCALE = RENDER_SCALE;
   const PLAYER_SIZE = 24;
-  const PLAYER_SPEED = 180;
+  const PLAYER_SPEED = 60;
 
   const COLORS = {
     blue: 0x2D3A9F,
@@ -58,7 +48,12 @@
     tile_wall_front: "assets/sprites/tiles/wall_house_front.png",
     tile_wall_other: "assets/sprites/tiles/wall_house_other.png",
     tile_fence_h: "assets/sprites/tiles/fence_h.png",
-    tile_fence_v: "assets/sprites/tiles/fence_v.png",
+    tile_fence_v_left: "assets/sprites/tiles/fence_v_left.png",
+    tile_fence_v_right: "assets/sprites/tiles/fence_v_right.png",
+    tile_fence_top_left: "assets/sprites/tiles/fence_top_left.png",
+    tile_fence_top_right: "assets/sprites/tiles/fence_top_right.png",
+    tile_fence_bottom_left: "assets/sprites/tiles/fence_bottom_left.png",
+    tile_fence_bottom_right: "assets/sprites/tiles/fence_bottom_right.png",
     tile_rug: "assets/sprites/tiles/rug_tile.png",
     tile_dirt: "assets/sprites/tiles/dirt.png",
     tile_water: "assets/sprites/tiles/water.png",
@@ -117,35 +112,46 @@
   // ============================================================
   // SPRITES DA SOFIA
   // ============================================================
-  // EDITE AQUI: substitua os arquivos ou acrescente frames mantendo a ordem.
-  // O nome da direção também é usado para montar as chaves das animações.
   const CHARACTER_SPRITES = {
-    movement: {
-      down: ["sofia.png", "sofia2.png", "sofia3.png", "sofia4.png"],
-      up: ["sofia-up.png", "sofia-up2.png", "sofia-up3.png", "sofia-up4.png"],
-      right: ["sofia-right.png", "sofia-right2.png", "sofia-right3.png", "sofia-right4.png"],
-      "down-right": ["sofia-down-right.png", "sofia-down-right2.png", "sofia-down-right3.png", "sofia-down-right4.png"],
-      "up-right": ["sofia-up-right.png", "sofia-up-right2.png", "sofia-up-right3.png", "sofia-up-right4.png"]
+    basePath: "assets/sprites/characters/sofia",
+    directions: ["down", "up", "right", "down-right", "up-right"],
+    outfits: {
+      pijama: "sofia-pijama",
+      common: "sofia"
     },
-    interaction: {
-      down: ["sofia-interaction1.png", "sofia-interaction2.png", "sofia-interaction3.png"],
-      right: ["sofia-interaction-right1.png", "sofia-interaction-right2.png", "sofia-interaction-right3.png"],
-      up: ["sofia-interaction-up1.png", "sofia-interaction-up2.png", "sofia-interaction-up3.png"],
-      "down-right": ["sofia-interaction-down-right1.png", "sofia-interaction-down-right2.png", "sofia-interaction-down-right3.png"],
-      "up-right": ["sofia-interaction-up-right1.png", "sofia-interaction-up-right2.png", "sofia-interaction-up-right3.png"]
-    }
+    folders: {
+      idle: "default",
+      walk: "walk",
+      interaction: "interaction"
+    },
+    frameCount: 4
   };
 
   const PLAYER_ANIMATION = {
     movementFrameRate: 8,
-    interactionFrameRate: 8
+    interactionFrameRate: 8,
+    idleFrameRate: 2,
+    idleDelay: 2.5
   };
+
+  function getCharacterSpriteFile(outfit, direction, state, frame) {
+    const isPijama = outfit === "pijama";
+    const folder = CHARACTER_SPRITES.folders[state];
+    let prefix = isPijama ? "sofia-pijama" : "sofia";
+
+    if (state === "idle" || state === "walk") {
+      const suffix = direction === "down" ? "" : `-${direction}`;
+      return `${CHARACTER_SPRITES.basePath}/${folder}/${prefix}${suffix}${frame}.png`;
+    }
+
+    const actionPrefix = isPijama ? "sofia-pijama-interaction" : "sofia-interaction";
+    const suffix = direction === "down" ? "" : `-${direction}`;
+    return `${CHARACTER_SPRITES.basePath}/${folder}/${actionPrefix}${suffix}${frame}.png`;
+  }
 
   // ============================================================
   // 2. FUNÇÕES PARA CRIAR A GRADE DOS CENÁRIOS
   // ============================================================
-  // Símbolos do layout:
-  // # = parede/grade sólida; . = piso; p = caminho de concreto; D = passagem.
   function createRoomLayout({ width = VIEW_COLS, height = VIEW_ROWS, doors = [] } = {}) {
     const grid = Array.from({ length: height }, (_, row) =>
       Array.from({ length: width }, (_, col) =>
@@ -167,7 +173,6 @@
     const height = 20;
     const grid = Array.from({ length: height }, () => Array(width).fill("."));
 
-    // Cercamento ao redor do zoológico, com uma passagem de entrada na borda inferior.
     for (let col = 0; col < width; col += 1) {
       grid[0][col] = "#";
       grid[height - 1][col] = "#";
@@ -176,9 +181,10 @@
       grid[row][0] = "#";
       grid[row][width - 1] = "#";
     }
+    grid[height - 1][14] = "D";
     grid[height - 1][15] = "D";
+    grid[height - 1][16] = "D";
 
-    // Caminhos de concreto em volta do gramado e conexão com a entrada.
     for (let col = 3; col <= 26; col += 1) {
       grid[4][col] = "p";
       grid[15][col] = "p";
@@ -212,10 +218,7 @@
   // ============================================================
   // 3. MAPAS E POSICIONAMENTO DOS SPRITES
   // ============================================================
-  // EDITE AQUI: mapas, layouts, pontos de spawn, portas e objetos.
-  // Cada posição de objeto usa colunas/linhas da grade do cenário.
   const MAPS = {
-    // CENÁRIO: quarto da Sofia.
     bedroom: {
       title: "Quarto da Sofia",
       width: 9,
@@ -239,12 +242,10 @@
         bottom: "tile_rug_bottom",
         left: "tile_rug_left",
         right: "tile_rug_right",
-
         topLeft: "tile_rug_top_left",
         topRight: "tile_rug_top_right",
         bottomLeft: "tile_rug_bottom_left",
         bottomRight: "tile_rug_bottom_right",
-
         center: "tile_rug_center"
       },
       tileOverrides: {
@@ -259,7 +260,7 @@
       },
       spawn: { col: 4, row: 4 },
       portals: [
-        { col: 4, row: 7, to: "hallway", spawn: { col: 2, row: 2 }, label: "Ir para o corredor" }
+        { col: 4, row: 8, to: "hallway", spawn: { col: 2, row: 2 }, label: "Ir para o corredor" }
       ],
       objects: [
         object("obj_space_poster", 1.5, 0.7, 2, 1, { depthOffset: 20 }),
@@ -286,7 +287,6 @@
       ]
     },
 
-    // CENÁRIO: corredor que conecta os cômodos.
     hallway: {
       title: "Corredor",
       width: 5,
@@ -314,11 +314,11 @@
       },
       spawn: { col: 2, row: 2 },
       portals: [
-        { col: 2, row: 0, to: "bedroom", spawn: { col: 4, row: 7 }, label: "Entrar no quarto" },
+        { col: 2, row: 0, to: "bedroom", spawn: { col: 4, row: 6 }, label: "Entrar no quarto" },
         { col: 2, row: 9, to: "livingroom", spawn: { col: 7, row: 2 }, label: "Ir para a sala de estar" }
       ],
       objects: [
-        object("obj_door_open_front", 2, 0, 1, 1, { depthOffset: 3, solid: true }),
+        object("obj_door_open_front", 2, 0, 1, 1, { depthOffset: 3 }),
         object("obj_door_closed_left", 0, 3, 1, 1, { solid: true, collision: [0, 0.3, 0.06, 0.5] }),
         object("obj_door_closed_right", 4, 3, 1, 1, { solid: true, collision: [0.96, 0.3, 0.06, 0.5] }),
         object("obj_door_closed_left", 0, 6, 1, 1, { solid: true, collision: [0, 0.3, 0.06, 0.5] }),
@@ -326,7 +326,6 @@
       ]
     },
 
-    // CENÁRIO: sala de estar.
     livingroom: {
       title: "Sala de estar",
       width: 11,
@@ -350,12 +349,10 @@
         bottom: "tile_rug_bottom",
         left: "tile_rug_left",
         right: "tile_rug_right",
-
         topLeft: "tile_rug_top_left",
         topRight: "tile_rug_top_right",
         bottomLeft: "tile_rug_bottom_left",
         bottomRight: "tile_rug_bottom_right",
-
         center: "tile_rug_center"
       },
       tileOverrides: {
@@ -374,7 +371,7 @@
       spawn: { col: 5, row: 2 },
       portals: [
         { col: 7, row: 0, to: "hallway", spawn: { col: 2, row: 8 }, label: "Ir para o corredor" },
-        { col: 10, row: 4, to: "kitchen", spawn: { col: 0, row: 4 }, label: "Ir para a cozinha" },
+        { col: 10, row: 4, to: "kitchen", spawn: { col: 1, row: 4 }, label: "Ir para a cozinha" },
         { col: 7, row: 8, to: "zoo", spawn: { col: 15, row: 17 }, label: "Sair de casa para o zoológico", locked: true }
       ],
       objects: [
@@ -395,7 +392,6 @@
       ]
     },
 
-    // CENÁRIO: cozinha.
     kitchen: {
       title: "Cozinha",
       width: 10,
@@ -429,17 +425,17 @@
       },
       spawn: { col: 8, row: 5 },
       portals: [
-        { col: 0, row: 4, to: "livingroom", spawn: { col: 10, row: 4 }, label: "Voltar para a sala de estar" }
+        { col: 0, row: 4, to: "livingroom", spawn: { col: 9, row: 4 }, label: "Voltar para a sala de estar" }
       ],
       objects: [
         object("obj_fridge", 5.56, 1.6, 2, 3, { solid: true, collision: [0.22, 0, 0.56, 0.5], depthOffset: 3, visualWidth: 25 }),
         object("obj_window", 2, 0.9, 2, 1, { depthOffset: 20, visualWidth: 25 }),
         object("obj_window", 4, 0.9, 2, 1, { depthOffset: 20, visualWidth: 25 }),
-        object("obj_table", 4, 4, 2, 1, { solid: true, collision: [-0.45, 0.25, 1.9, 0.3], depthOffset: 3, visualWidth: 70 }),
-        object("obj_chair_front", 4, 3.3, 2, 1, { solid: true, collision: [0.3, 0.45, 0.4, 0.4] }),
-        object("obj_chair_back", 4, 4.3, 2, 1, { solid: true, collision: [0.3, 0.25, 0.4, 0.4] }),
-        object("obj_chair_left", 2.4, 3.9, 2, 1, { solid: true, collision: [0.5, 0.6, 0.4, 0.1] }),
-        object("obj_chair_right", 5.6, 3.9, 2, 1, { solid: true, collision: [0.4, 0.6, 0.05, 0.1] }),
+        object("obj_table", 6, 4, 2, 1, { solid: true, collision: [-0.45, 0.25, 1.9, 0.3], depthOffset: 3, visualWidth: 70 }),
+        object("obj_chair_front", 6, 3.3, 2, 1, { solid: true, collision: [0.3, 0.45, 0.4, 0.4] }),
+        object("obj_chair_back", 6, 4.3, 2, 1, { solid: true, collision: [0.3, 0.25, 0.4, 0.4] }),
+        object("obj_chair_left", 4.4, 3.9, 2, 1, { solid: true, collision: [0.5, 0.6, 0.4, 0.1] }),
+        object("obj_chair_right", 7.6, 3.9, 2, 1, { solid: true, collision: [0.4, 0.6, 0.05, 0.1] }),
         object("obj_sandwich_station", 7.25, 1.6, 3, 2, {
           solid: true,
           collision: [-0.7, 0, 2, 0.5],
@@ -453,11 +449,6 @@
       ]
     },
 
-    // ========================================================
-    // CENÁRIO PRINCIPAL: ZOOLÓGICO
-    // EDITE AQUI para mudar tamanho, caminhos, gramado, entrada,
-    // decoração, posição dos objetos e pontos de interação.
-    // ========================================================
     zoo: {
       title: "Zoológico — Piquenique",
       width: 30,
@@ -523,6 +514,10 @@
     mixtures: {
       title: "Classificação das misturas",
       description: "Observe alimentos e bebidas do piquenique e classifique-os como misturas homogêneas ou heterogêneas."
+    },
+    animals: {
+      title: "Exploração dos Recintos",
+      description: "Identifique os animais do zoológico e seus habitats para encerrar o passeio com chave de ouro!"
     }
   };
 
@@ -540,7 +535,7 @@
       this.playerState = { x: 0, y: 0, width: PLAYER_SIZE, height: PLAYER_SIZE };
       this.minigameOpen = false;
       this.interactionAnimating = false;
-      this.progress = { sandwiches: false, puzzle: false, look: false, phone: false, zoo: false, mixtures: false };
+      this.progress = { sandwiches: false, puzzle: false, look: false, phone: false, zoo: false, mixtures: false, animals: false };
       this.transitioning = false;
       this.dialogueOpen = false;
       this.scenarioViews = new Map();
@@ -548,31 +543,27 @@
       this.lastHudText = "";
       this.noticeUntil = 0;
       this.noticeMessage = "";
+      this.portalLockCooldown = 0;
     }
 
     preload() {
       for (const [key, path] of Object.entries(TILE_ASSETS)) this.load.image(key, path);
       for (const [key, path] of Object.entries(OBJECT_ASSETS)) this.load.image(key, path);
-      // Carrega os frames de movimento cadastrados em CHARACTER_SPRITES.
-      for (const [direction, files] of Object.entries(CHARACTER_SPRITES.movement)) {
-        files.forEach((file, index) => {
-          const frame = index + 1;
-          this.load.image(
-            `sofia-${direction}-${frame}`,
-            `assets/sprites/characters/${file}`
-          );
-        });
-      }
 
-      // Carrega os frames usados quando Sofia interage com um objeto.
-      for (const [direction, files] of Object.entries(CHARACTER_SPRITES.interaction)) {
-        files.forEach((file, index) => {
-          const frame = index + 1;
-          this.load.image(
-            `sofia-interaction-${direction}${frame}`,
-            `assets/sprites/characters/${file}`
-          );
-        });
+      for (const outfit of Object.keys(CHARACTER_SPRITES.outfits)) {
+        for (const direction of CHARACTER_SPRITES.directions) {
+          for (let frame = 0; frame < CHARACTER_SPRITES.frameCount; frame += 1) {
+            const path = getCharacterSpriteFile(outfit, direction, "idle", frame);
+            this.load.image(`sofia-${outfit}-${direction}-idle-${frame}`, path);
+          }
+
+          for (let frame = 1; frame < CHARACTER_SPRITES.frameCount; frame += 1) {
+            const walkPath = getCharacterSpriteFile(outfit, direction, "walk", frame);
+            const interactionPath = getCharacterSpriteFile(outfit, direction, "interaction", frame);
+            this.load.image(`sofia-${outfit}-${direction}-walk-${frame}`, walkPath);
+            this.load.image(`sofia-${outfit}-${direction}-interaction-${frame}`, interactionPath);
+          }
+        }
       }
     }
 
@@ -583,45 +574,57 @@
       this.playerState.x = initial.spawn.col * TILE_SIZE + (TILE_SIZE - PLAYER_SIZE) / 2;
       this.playerState.y = initial.spawn.row * TILE_SIZE + (TILE_SIZE - PLAYER_SIZE) / 2;
 
-      const directions = Object.keys(CHARACTER_SPRITES.movement);
+      for (const outfit of Object.keys(CHARACTER_SPRITES.outfits)) {
+        for (const direction of CHARACTER_SPRITES.directions) {
+          const idleFrames = Array.from({ length: CHARACTER_SPRITES.frameCount }, (_, frame) => ({
+            key: `sofia-${outfit}-${direction}-idle-${frame}`
+          }));
+          const walkFrames = [
+            { key: `sofia-${outfit}-${direction}-idle-0` },
+            ...Array.from({ length: CHARACTER_SPRITES.frameCount - 1 }, (_, index) => ({
+              key: `sofia-${outfit}-${direction}-walk-${index + 1}`
+            }))
+          ];
+          const interactionFrames = [
+            { key: `sofia-${outfit}-${direction}-idle-0` },
+            ...Array.from({ length: CHARACTER_SPRITES.frameCount - 1 }, (_, index) => ({
+              key: `sofia-${outfit}-${direction}-interaction-${index + 1}`
+            }))
+          ];
 
-      // Animações de movimento: repetem enquanto a personagem anda.
-      for (const direction of directions) {
-        const frameCount = CHARACTER_SPRITES.movement[direction].length;
-        this.anims.create({
-          key: `sofia-${direction}`,
-          frames: Array.from({ length: frameCount }, (_, index) => ({
-            key: `sofia-${direction}-${index + 1}`
-          })),
-          frameRate: PLAYER_ANIMATION.movementFrameRate,
-          repeat: -1
-        });
+          this.anims.create({
+            key: `sofia-${outfit}-${direction}-idle`,
+            frames: idleFrames,
+            frameRate: PLAYER_ANIMATION.idleFrameRate,
+            repeat: -1
+          });
+          this.anims.create({
+            key: `sofia-${outfit}-${direction}-walk`,
+            frames: walkFrames,
+            frameRate: PLAYER_ANIMATION.movementFrameRate,
+            repeat: -1
+          });
+          this.anims.create({
+            key: `sofia-${outfit}-${direction}-interaction`,
+            frames: interactionFrames,
+            frameRate: PLAYER_ANIMATION.interactionFrameRate,
+            repeat: 0
+          });
+        }
       }
 
-      // Animações de interação: executam uma vez e depois retornam ao movimento.
-      for (const [direction, files] of Object.entries(CHARACTER_SPRITES.interaction)) {
-        this.anims.create({
-          key: `sofia-interaction-${direction}`,
-          frames: Array.from({ length: files.length }, (_, index) => ({
-            key: `sofia-interaction-${direction}${index + 1}`
-          })),
-          frameRate: PLAYER_ANIMATION.interactionFrameRate,
-          repeat: 0
-        });
-      }
-
+      this.playerDirection = "down";
       this.player = this.add.sprite(
         this.playerState.x + PLAYER_SIZE / 2,
         this.playerState.y + PLAYER_SIZE,
-        "sofia-down-1"
+        this.getPlayerTexture("down", 0)
       )
         .setOrigin(0.5, 1)
         .setDisplaySize(38, 44)
         .setDepth(100);
 
-      this.playerDirection = "";
-
-      this.playerDirection = "sofia-down";
+      this.idleTime = 0;
+      this.currentPlayerState = "idle";
 
       this.hud = {
         setText: (text) => {
@@ -637,7 +640,7 @@
           }
           const parts = value.split(separator);
           label.textContent = parts[0] || "O Curioso Mundo de Sofia";
-          instructions.textContent = parts.slice(1).join(separator) || "WASD / SETAS: mover · E: interagir";
+          instructions.textContent = parts.slice(1).join(separator) || "WASD / SETAS: mover  ·  E: interagir";
         }
       };
       this.notice = {
@@ -683,17 +686,16 @@
     update(_time, delta) {
       if (this.minigameOpen || this.dialogueOpen || this.transitioning) return;
 
-      // Sofia só pode se movimentar quando não está interagindo.
       if (!this.interactionAnimating) {
-        this.movePlayer(Math.min(delta, 50) / 1700);
+        this.movePlayer(Math.min(delta, 50) / 1000);
       }
 
+      this.checkPortalCollision();
       this.updateCamera();
       this.updatePlayerDepth();
       this.updateInteractionPrompt();
       this.updateMissionPanel();
 
-      // Pressionar E inicia a animação de interação.
       if (
         !this.interactionAnimating &&
         Phaser.Input.Keyboard.JustDown(this.keys.interact)
@@ -702,9 +704,30 @@
       }
     }
 
-    // ----------------------------------------------------------
-    // CENÁRIOS: montagem dos mapas, tiles, objetos e colisões.
-    // ----------------------------------------------------------
+    checkPortalCollision() {
+      const map = MAPS[this.currentMapId];
+      if (!map || !map.portals || this.transitioning) return;
+      const playerTile = this.getPlayerTile();
+
+      for (const portal of map.portals) {
+        if (portal.col === playerTile.col && portal.row === playerTile.row) {
+          if (portal.locked && !(this.progress.sandwiches && this.progress.puzzle && this.progress.look && this.progress.phone)) {
+            if (this.time.now > this.portalLockCooldown) {
+              this.showNotice("A saída está trancada. Prepare os sanduíches, conclua o quebra-cabeça e o look, depois atenda a ligação das suas amigas.");
+              this.portalLockCooldown = this.time.now + 3500;
+            }
+            return;
+          }
+          if (portal.to === "zoo") {
+            this.transitionToZoo(portal);
+          } else {
+            this.loadScenario(portal.to, portal.spawn);
+          }
+          break;
+        }
+      }
+    }
+
     buildAllScenarios() {
       for (const [mapId, map] of Object.entries(MAPS)) {
         const worldWidth = map.width * TILE_SIZE;
@@ -823,7 +846,6 @@
       }
     }
 
-    // Escolhe qual textura será usada em cada posição da grade.
     getTileTexture(map, symbol, row, col) {
       const override = map.tileOverrides?.[`${row},${col}`];
       if (override) {
@@ -831,9 +853,19 @@
       }
       if (symbol === "#") {
         if (map.wallStyle === "fence") {
-          return (row === 0 || row === map.height - 1)
-            ? "tile_fence_h"
-            : "tile_fence_v";
+          const isTop = row === 0;
+          const isBottom = row === map.height - 1;
+          const isLeft = col === 0;
+          const isRight = col === map.width - 1;
+
+          if (isTop && isLeft) return "tile_fence_top_left";
+          if (isTop && isRight) return "tile_fence_top_right";
+          if (isBottom && isLeft) return "tile_fence_bottom_left";
+          if (isBottom && isRight) return "tile_fence_bottom_right";
+
+          if (isTop || isBottom) return "tile_fence_h";
+          if (isLeft) return "tile_fence_v_left";
+          if (isRight) return "tile_fence_v_right";
         }
         if (row === 1 && col > 0 && col < map.width - 1) {
           return map.wallFrontFrame;
@@ -868,7 +900,6 @@
       return frames[(row * 7 + col * 3) % frames.length];
     }
 
-    // Calcula a área física de um objeto sólido.
     createObjectCollider(definition) {
       const left = definition.col * TILE_SIZE;
       const top = definition.row * TILE_SIZE;
@@ -883,7 +914,6 @@
       };
     }
 
-    // Ativa um cenário e posiciona Sofia no ponto de entrada informado.
     loadScenario(mapId, spawn = null) {
       const map = MAPS[mapId];
       const view = this.scenarioViews.get(mapId);
@@ -904,17 +934,28 @@
       this.playerState.y = position.row * TILE_SIZE + (TILE_SIZE - PLAYER_SIZE) / 2;
       this.updatePlayerVisualPosition();
 
-      // A câmera não usa limites rígidos: mapas menores que a tela precisam
-      // poder receber scroll negativo para ficarem centralizados no viewport.
       this.cameras.main.setZoom(this.getMapZoom(map));
       this.updateCamera();
       this.setHudText(`${map.title}  ·  WASD/SETAS mover  ·  E interagir`);
       this.releaseAllDirections();
     }
 
-    // ----------------------------------------------------------
-    // PERSONAGEM: movimentação, animação, colisão e câmera.
-    // ----------------------------------------------------------
+    getCurrentOutfit() {
+      return this.progress.look ? "common" : "pijama";
+    }
+
+    getPlayerTexture(direction = this.playerDirection, frame = 0) {
+      return `sofia-${this.getCurrentOutfit()}-${direction}-idle-${frame}`;
+    }
+
+    refreshPlayerAppearance() {
+      if (!this.player) return;
+      this.player.anims.stop();
+      this.currentPlayerState = "idle";
+      this.idleTime = 0;
+      this.player.setTexture(this.getPlayerTexture(this.playerDirection, 0));
+    }
+
     movePlayer(deltaSeconds) {
       let dx = 0;
       let dy = 0;
@@ -929,47 +970,42 @@
       if (up) dy -= 1;
       if (down) dy += 1;
 
-      if (this.idleTime === undefined) this.idleTime = 0;
       if (dx === 0 && dy === 0) {
         this.idleTime += deltaSeconds;
 
-        // Só para a animação se a personagem ficar parada por 0,1 segundo.
-        if (this.idleTime >= 0.1 && this.player.anims.isPlaying) {
+        if (this.idleTime >= PLAYER_ANIMATION.idleDelay) {
+          const idleKey = `sofia-${this.getCurrentOutfit()}-${this.playerDirection}-idle`;
+          if (this.currentPlayerState !== "idle" || this.player.anims.currentAnim?.key !== idleKey) {
+            this.player.play(idleKey);
+            this.currentPlayerState = "idle";
+          }
+        } else if (this.currentPlayerState !== "idle-wait") {
           this.player.anims.stop();
-          this.player.setTexture(`${this.playerDirection}-1`);
+          this.player.setTexture(this.getPlayerTexture(this.playerDirection, 0));
+          this.currentPlayerState = "idle-wait";
         }
-
         return;
       }
 
       this.idleTime = 0;
 
       let direction;
+      if (dy > 0 && dx !== 0) direction = "down-right";
+      else if (dy < 0 && dx !== 0) direction = "up-right";
+      else if (dy > 0) direction = "down";
+      else if (dy < 0) direction = "up";
+      else direction = "right";
 
-      if (dy > 0 && dx !== 0) {
-        direction = "down-right";
-      } else if (dy < 0 && dx !== 0) {
-        direction = "up-right";
-      } else if (dy > 0) {
-        direction = "down";
-      } else if (dy < 0) {
-        direction = "up";
-      } else {
-        direction = "right";
-      }
+      this.playerDirection = direction;
+      const animationKey = `sofia-${this.getCurrentOutfit()}-${direction}-walk`;
 
-      const animationKey = `sofia-${direction}`;
-
-      // Espelha horizontalmente as animações para andar à esquerda.
       this.player.setFlipX(dx < 0);
 
-      // Só reinicia a animação quando a direção muda.
-      if (this.playerDirection !== animationKey || !this.player.anims.isPlaying
-      ) {
-        this.playerDirection = animationKey;
+      if (this.currentPlayerState !== "walk" || this.player.anims.currentAnim?.key !== animationKey) {
         this.player.play(animationKey);
+        this.currentPlayerState = "walk";
       }
-      // Normaliza a diagonal para não andar mais rápido.
+
       const magnitude = Math.hypot(dx, dy) || 1;
       const stepX = (dx / magnitude) * PLAYER_SPEED * deltaSeconds;
       const stepY = (dy / magnitude) * PLAYER_SPEED * deltaSeconds;
@@ -985,29 +1021,26 @@
       if (this.interactionAnimating) return;
 
       this.interactionAnimating = true;
+      this.idleTime = 0;
+      this.player.anims.stop();
 
-      // Recupera a direção atual da personagem.
-      const direction = this.playerDirection.replace("sofia-", "");
-
-      const animationKey = `sofia-interaction-${direction}`;
-
-      // Mantém o espelhamento caso Sofia esteja virada para a esquerda.
+      const outfit = this.getCurrentOutfit();
+      const direction = this.playerDirection;
+      const animationKey = `sofia-${outfit}-${direction}-interaction`;
       const wasFlipped = this.player.flipX;
 
       this.player.setFlipX(wasFlipped);
       this.player.play(animationKey);
+      this.currentPlayerState = "interaction";
 
-      // Aguarda a conclusão da animação.
       this.player.once("animationcomplete", (animation) => {
         if (animation.key !== animationKey) return;
 
-        // Retorna ao primeiro frame da direção atual.
         this.player.anims.stop();
-        this.player.setTexture(`${this.playerDirection}-1`);
-
+        this.player.setTexture(this.getPlayerTexture(this.playerDirection, 0));
+        this.currentPlayerState = "idle-wait";
+        this.idleTime = 0;
         this.interactionAnimating = false;
-
-        // Executa a interação depois da animação.
         this.interact();
       });
     }
@@ -1022,7 +1055,6 @@
       const firstRow = Math.floor(y / TILE_SIZE);
       const lastRow = Math.floor(bottom / TILE_SIZE);
 
-      // Colisão com paredes e limites do cenário.
       for (let row = firstRow; row <= lastRow; row += 1) {
         for (let col = firstCol; col <= lastCol; col += 1) {
           if (row < 0 || row >= map.height || col < 0 || col >= map.width) return true;
@@ -1030,7 +1062,6 @@
         }
       }
 
-      // Colisão AABB com móveis, árvores, arbustos e outros objetos sólidos.
       for (const item of this.objectInstances) {
         if (item.mapId !== this.currentMapId || !item.collider) continue;
         const box = item.collider;
@@ -1044,7 +1075,6 @@
     }
 
     updatePlayerVisualPosition() {
-      // O ponto de referência visual do personagem fica nos pés.
       this.player.setPosition(
         this.playerState.x + this.playerState.width / 2,
         this.playerState.y + this.playerState.height
@@ -1103,9 +1133,6 @@
       );
     }
 
-    // ----------------------------------------------------------
-    // INTERAÇÃO E INTERFACE: alvo próximo, avisos e missões.
-    // ----------------------------------------------------------
     getPlayerTile() {
       const centerX = this.playerState.x + this.playerState.width / 2;
       const centerY = this.playerState.y + this.playerState.height / 2;
@@ -1115,7 +1142,6 @@
     }
 
     getNearbyTarget() {
-      const map = MAPS[this.currentMapId];
       const px = this.playerState.x + this.playerState.width / 2;
       const py = this.playerState.y + this.playerState.height / 2;
       let best = null;
@@ -1129,17 +1155,6 @@
         const radius = item.definition.interactionRadius || Math.max(item.width, item.height) / 2 + TILE_SIZE;
         if (distance <= radius && distance < bestDistance) {
           best = { type: "object", action: item.definition.action, label: item.definition.label, distance };
-          bestDistance = distance;
-        }
-      }
-
-      for (const portal of map.portals || []) {
-        const portalX = portal.col * TILE_SIZE + TILE_SIZE / 2;
-        const portalY = portal.row * TILE_SIZE + TILE_SIZE / 2;
-        const distance = Math.hypot(px - portalX, py - portalY);
-        const radius = TILE_SIZE * 1.3;
-        if (distance <= radius && distance < bestDistance) {
-          best = { type: "portal", portal, label: portal.label, distance };
           bestDistance = distance;
         }
       }
@@ -1177,7 +1192,8 @@
         { key: "look", text: "Ir ao guarda-roupa e escolher o look" },
         { key: "phone", text: "Atender a ligação das amigas no quarto" },
         { key: "zoo", text: "Sair de casa para o zoológico" },
-        { key: "mixtures", text: "Encontrar as amigas" }
+        { key: "mixtures", text: "Estudar as misturas com as amigas no piquenique" },
+        { key: "animals", text: "Siga uma das amigas até o portão de entrada da área dos animais" }
       ];
 
       const currentMission = missions.find(
@@ -1194,27 +1210,11 @@
       }
     }
 
-    // ----------------------------------------------------------
-    // PROGRESSO: regras das missões e abertura dos minigames.
-    // ----------------------------------------------------------
     interact() {
       if (this.minigameOpen) return;
       const target = this.getNearbyTarget();
       if (!target) {
-        this.showNotice("Chegue mais perto de um objeto ou de uma porta.");
-        return;
-      }
-
-      if (target.type === "portal") {
-        if (target.portal.locked && !(this.progress.sandwiches && this.progress.puzzle && this.progress.look && this.progress.phone)) {
-          this.showNotice("A saída está trancada. Prepare os sanduíches, conclua o quebra-cabeça e o look, depois atenda a ligação das suas amigas.");
-          return;
-        }
-        if (target.portal.to === "zoo") {
-          this.transitionToZoo(target.portal);
-          return;
-        }
-        this.loadScenario(target.portal.to, target.portal.spawn);
+        this.showNotice("Chegue mais perto de um objeto.");
         return;
       }
 
@@ -1241,15 +1241,52 @@
           this.showNotice("Sofia: Oi, meninas! Já estou pronta e com os sanduíches.\nAmiga: Estamos esperando você no zoológico!\nSofia: Estou a caminho!", 6500);
           break;
         case "mixtures":
-          if (!this.progress.zoo) { this.showNotice("Vamos aproveitar o piquenique!"); break; }
-          this.openMinigame(target.action);
+          if (this.progress.mixtures) {
+            this.showNotice("As misturas já foram estudadas com as amigas!");
+            break;
+          }
+          this.playPreMixturesCutscene();
           break;
         case "animalsEntrance":
-          this.showNotice("A área dos recintos será construída em um cenário próprio.", 3200);
+          if (!this.progress.mixtures) {
+            this.showNotice("Termine de estudar as misturas com as amigas no piquenique primeiro.");
+            break;
+          }
+          if (this.progress.animals) {
+            this.showNotice("A área dos animais já foi concluída!");
+            break;
+          }
+          this.openMinigame("animals");
           break;
         default:
           this.showNotice("Esta interação ainda está sendo preparada.");
       }
+    }
+
+    // Ponto de Pausa 2: Vídeo de interação com as amigas antes do minigame de misturas
+    playPreMixturesCutscene() {
+      this.dialogueOpen = true;
+      this.releaseAllDirections();
+
+      const friendsVideo = getElement("#friendsVideo");
+      if (!friendsVideo) {
+        this.dialogueOpen = false;
+        this.openMinigame("mixtures");
+        return;
+      }
+
+      friendsVideo.style.display = "block";
+      friendsVideo.play().catch(() => {
+        friendsVideo.style.display = "none";
+        this.dialogueOpen = false;
+        this.openMinigame("mixtures");
+      });
+
+      friendsVideo.onended = () => {
+        friendsVideo.style.display = "none";
+        this.dialogueOpen = false;
+        this.openMinigame("mixtures");
+      };
     }
 
     openMinigame(minigameId) {
@@ -1260,7 +1297,7 @@
       }
       this.minigameOpen = true;
       this.releaseAllDirections();
-      document.body.classList.add("em-minigame"); // esconde controles e textos da interface
+      document.body.classList.add("em-minigame");
       const custom = (window.MINIGAME_SCENES || []).find((m) => m.id === minigameId);
       this.scene.launch(custom ? custom.key : "MiniGameScene", { minigameId, ...data });
       this.scene.pause();
@@ -1269,23 +1306,23 @@
     onMinigameClosed(minigameId, completed = true) {
       this.minigameOpen = false;
       document.body.classList.remove("em-minigame");
-      // Cenas customizadas enviam completed=false ao sair com ESC.
       if (!completed) return;
       if (minigameId === "puzzle") {
         this.progress.puzzle = true;
         this.showNotice("Quebra-cabeça concluído! Agora vá ao quarto e escolha seu look.", 4200);
       } else if (minigameId === "look") {
         this.progress.look = true;
+        this.refreshPlayerAppearance();
         this.showNotice("Look escolhido! Agora atenda o celular na mesa do quarto ao lado da cama.", 4200);
       } else if (minigameId === "mixtures") {
         this.progress.mixtures = true;
-        this.playEnding();
+        this.showNotice("Parabéns! Agora siga uma das amigas até o portão de entrada da área dos animais.", 5000);
+      } else if (minigameId === "animals") {
+        this.progress.animals = true;
+        this.playFinalAnimationAndCredits();
       }
     }
 
-    // ----------------------------------------------------------
-    // TRANSIÇÕES E FINALIZAÇÃO.
-    // ----------------------------------------------------------
     transitionToZoo(portal) {
       if (this.transitioning) return;
       this.transitioning = true;
@@ -1302,19 +1339,65 @@
       });
     }
 
-    playEnding() {
+    // Ponto de Pausa 3: Vídeo final seguido pelos créditos nomeados como Credits
+    playFinalAnimationAndCredits() {
       this.dialogueOpen = true;
+      this.releaseAllDirections();
+
+      const finalVideo = getElement("#finalVideo");
+      if (!finalVideo) {
+        this.playCredits();
+        return;
+      }
+
+      finalVideo.style.display = "block";
+      finalVideo.play().catch(() => {
+        finalVideo.style.display = "none";
+        this.playCredits();
+      });
+
+      finalVideo.onended = () => {
+        finalVideo.style.display = "none";
+        this.playCredits();
+      };
+    }
+
+    playCredits() {
       const overlay = document.querySelector("#endingOverlay");
-      if (!overlay) { this.dialogueOpen = false; return; }
-      overlay.hidden = false;
-      overlay.innerHTML = '<div class="ending-card"><div class="ending-stars">✦ ✧ ✦</div><h2>Um dia cheio de descobertas!</h2><p>Sofia e suas amigas terminam o piquenique felizes, aprendendo juntas.</p><div class="ending-credits">O CURIOSO MUNDO DE SOFIA<br><small>Um jogo sobre amizade e aprendizado</small><br><br>Fim</div><button id="fecharCreditos" type="button">FECHAR</button></div>';
-      const card = overlay.querySelector(".ending-card");
-      card.classList.add("ending-animate");
-      overlay.querySelector("#fecharCreditos").addEventListener("click", () => {
-        overlay.hidden = true;
+      if (!overlay) {
         this.dialogueOpen = false;
-        this.showNotice("Obrigado por jogar!", 5000);
-      }, { once: true });
+        return;
+      }
+      overlay.hidden = false;
+      overlay.innerHTML = `
+        <div class="credits-container">
+          <div class="credits-scroll" id="scrollContent">
+            <h1>O CURIOSO MUNDO DE SOFIA</h1>
+            <p>Parabéns por completar esta jornada incrível de aprendizado, amizade e descobertas!</p>
+            
+            <h2>CRÉDITOS DE DESENVOLVIMENTO</h2>
+            <p><strong>Direção Criativa</strong><br>Equipe O Curioso Mundo de Sofia</p>
+            <p><strong>Design de Jogos & Programação</strong><br>Phaser & Engine de IA</p>
+            <p><strong>Roteiro & História</strong><br>Aventura Educativa e Interativa</p>
+            
+            <h2>AGRADECIMENTOS ESPECIAIS</h2>
+            <p>Às amigas Duda, Carol e Stephany por tornarem o piquenique inesquecível.</p>
+            <p>A Caroline Herschel pela inspiração astronômica.</p>
+            <p>A você por jogar e acompanhar a história até o fim!</p>
+            
+            <h1 style="margin-top: 60px;">FIM</h1>
+          </div>
+        </div>
+        <button id="fecharCreditos" type="button">SAIR PARA O MENU</button>
+      `;
+
+      setTimeout(() => {
+        const btn = overlay.querySelector("#fecharCreditos");
+        if (btn) btn.style.display = "block";
+        btn.addEventListener("click", () => {
+          window.location.reload();
+        }, { once: true });
+      }, 24000);
     }
 
     releaseAllDirections() {
@@ -1325,14 +1408,6 @@
   // ============================================================
   // 5. INTEGRAÇÃO DOS MINIGAMES
   // ============================================================
-  // CONTRATO DE INTEGRAÇÃO PARA A EQUIPE:
-  // - MainScene abre esta cena com scene.launch("MiniGameScene", dados).
-  // - Os dados incluem minigameId, title e description.
-  // - Ao terminar, o minigame deve emitir "minigame:closed" no game.events,
-  //   enviando o mesmo minigameId.
-  // - MainScene recebe o evento em onMinigameClosed(minigameId).
-  // Não altere esses nomes sem atualizar os dois lados da integração.
-  // A tela abaixo continua provisória até os minigames externos serem entregues.
   class MiniGameScene extends Phaser.Scene {
     constructor() {
       super("MiniGameScene");
@@ -1359,7 +1434,7 @@
       }).setOrigin(0.5);
 
       this.add.text(VIEW_WIDTH / 2, 165, `${description}\n\nO espaço de integração está pronto para receber a mecânica.`, {
-        fontFamily: '"Type Writer", monospace',
+        fontFamily: '"Pixelify Sans", monospace',
         fontSize: "11px",
         color: "#FFFFFF",
         align: "center",
@@ -1368,7 +1443,7 @@
       }).setOrigin(0.5);
 
       const back = this.add.text(VIEW_WIDTH / 2, VIEW_HEIGHT - 58, "[ ESC / ENTER ] VOLTAR AO CENÁRIO", {
-        fontFamily: '"Type Writer", monospace',
+        fontFamily: '"Pixelify Sans", monospace',
         fontSize: "10px",
         color: "#FFFFFF",
         backgroundColor: "#8E44AD",
@@ -1403,7 +1478,6 @@
   let gameStarted = false;
   let orientationLockRequested = false;
 
-  // Centraliza a busca por elementos do HTML sem mudar os IDs existentes.
   const getElement = (selector) => document.querySelector(selector);
 
   function releaseMobileDirections() {
@@ -1427,16 +1501,12 @@
     try {
       const result = orientation.lock("landscape");
       if (result && typeof result.catch === "function") {
-        result.catch(() => { /* Alguns navegadores não permitem bloquear a orientação. */ });
+        result.catch(() => { });
       }
       orientationLockRequested = true;
-    } catch (_error) {
-      // O aviso visual continua disponível mesmo sem bloqueio da orientação.
-    }
+    } catch (_error) { }
   }
 
-  // Precisa ser chamada dentro de um gesto do usuário (clique/toque).
-  // só no mobile porque no pc acho que nao precisa, so apertar f11
   function requestFullscreen() {
     if (mode !== "mobile") return;
     const root = document.documentElement;
@@ -1445,15 +1515,11 @@
     try {
       const result = request.call(root);
       if (result && typeof result.catch === "function") {
-        result.catch(() => { /* O navegador pode negar; o jogo segue normalmente. */ });
+        result.catch(() => { });
       }
-    } catch (_error) {
-      // Alguns navegadores (ex.: Safari no iPhone) não suportam tela cheia.
-    }
+    } catch (_error) { }
   }
 
-  // Altura realmente visível (descontando barras do navegador no celular). As unidades
-  // vh/dvh nem sempre acompanham isso, então o CSS usa --app-h.
   function updateAppHeight() {
     const height = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
     document.documentElement.style.setProperty("--app-h", `${Math.round(height)}px`);
@@ -1496,7 +1562,28 @@
     });
   }
 
-  getElement("#botaoIniciar").addEventListener("click", () => {
+  async function iniciarJogoReal() {
+    const loading = getElement("#loadingOverlay");
+    if (loading) loading.hidden = false;
+    getElement("#container-jogo").classList.remove("aguardando-inicio");
+
+    if (document.fonts && document.fonts.ready) {
+      try {
+        await Promise.all([
+          document.fonts.load('16px "Alagard"'),
+          document.fonts.load('16px "Pixelify Sans"'),
+          document.fonts.ready
+        ]);
+      } catch (_e) { }
+    }
+
+    createGame();
+    requestLandscape();
+    updateOrientationNotice();
+  }
+
+  // Ponto de Pausa 1: Vídeo de introdução após clicar no botão iniciar do menu
+  getElement("#botaoIniciar").addEventListener("click", async () => {
     if (gameStarted) return;
 
     if (window.location.protocol === "file:") {
@@ -1511,13 +1598,31 @@
 
     gameStarted = true;
     requestFullscreen();
-    const loading = getElement("#loadingOverlay");
-    if (loading) loading.hidden = false;
-    getElement("#telaInicial").style.display = "none";
-    getElement("#container-jogo").classList.remove("aguardando-inicio");
-    createGame();
-    requestLandscape();
-    updateOrientationNotice();
+
+    const telaInicial = getElement("#telaInicial");
+    telaInicial.style.transition = "opacity 0.6s ease";
+    telaInicial.style.opacity = "0";
+
+    setTimeout(() => {
+      telaInicial.style.display = "none";
+
+      const introVideo = getElement("#introVideo");
+      if (!introVideo) {
+        iniciarJogoReal();
+        return;
+      }
+
+      introVideo.style.display = "block";
+      introVideo.play().catch(() => {
+        introVideo.style.display = "none";
+        iniciarJogoReal();
+      });
+
+      introVideo.onended = () => {
+        introVideo.style.display = "none";
+        iniciarJogoReal();
+      };
+    }, 600);
   });
 
   getElement("#trocarModo").addEventListener("click", () => {
@@ -1531,7 +1636,7 @@
       event.preventDefault();
       mobileDirections[direction] = true;
       if (button.setPointerCapture && event.pointerId !== undefined) {
-        try { button.setPointerCapture(event.pointerId); } catch (_error) { /* Ignorado intencionalmente. */ }
+        try { button.setPointerCapture(event.pointerId); } catch (_error) { }
       }
     };
     const release = (event) => {

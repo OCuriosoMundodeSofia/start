@@ -10,6 +10,11 @@
 </head>
 
 <body>
+  <div aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;visibility:hidden;pointer-events:none;">
+    <span style="font-family:'Alagard';">ÁÉÍÓÚÂÊÔÃÕÇáéíóúâêôãõç</span>
+    <span style="font-family:'Pixelify Sans';">ÁÉÍÓÚÂÊÔÃÕÇáéíóúâêôãõç</span>
+    <span style="font-family:'DM Sans';">ÁÉÍÓÚÂÊÔÃÕÇáéíóúâêôãõç</span>
+  </div>
   <div id="aviso-orientacao" role="status" aria-live="polite">
     <div class="aviso-orientacao-conteudo">
       <div class="icone-rotacao" aria-hidden="true">↻</div>
@@ -19,16 +24,40 @@
   </div>
 
   <section id="telaInicial" aria-label="Tela inicial do jogo">
-    <div class="painel-inicial">
-      <p class="sobretitulo">UMA AVENTURA NO ZOOLÓGICO</p>
-      <h1>O Curioso Mundo de Sofia</h1>
-      <button id="botaoIniciar" type="button">JOGAR <span aria-hidden="true">▶</span></button>
-      <p class="instrucoes-iniciais">Use <strong>W A S D</strong> ou as <strong>setas</strong> para andar e
-        <strong>E</strong> para interagir.
-      </p>
-      <p class="instrucoes-mobile">No celular, use os controles na tela.</p>
+    <!-- Animação de fundo -->
+    <div class="menu-background-animation" aria-hidden="true">
+      <div class="sky-stars"></div>
+      <div class="shooting-star"></div>
+      <div class="shooting-star star-2"></div>
+    </div>
+
+    <!-- Layout dividido -->
+    <div class="menu-layout-grid">
+      <div class="menu-left-brand">
+        <img src="assets/menu/title.png" alt="O Curioso Mundo de Sofia" class="game-title-image" />
+      </div>
+
+      <div class="menu-right-actions">
+        <button id="botaoIniciar" type="button">JOGAR <span aria-hidden="true">▶</span></button>
+        <button id="botaoCreditos" type="button">CRÉDITOS</button>
+        <button id="botaoSobre" type="button">SOBRE NÓS</button>
+        <p class="instrucoes-iniciais">Use <strong>W A S D</strong> ou as <strong>setas</strong> para andar e
+          <strong>E</strong> para interagir.</p>
+        <p class="instrucoes-mobile">No celular, use os controles na tela.</p>
+      </div>
     </div>
   </section>
+
+  <!-- Animações -->
+  <video id="introVideo" src="animacoes/animacao1.mp4"
+    style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; object-fit:cover; z-index:9999; background:#000;"
+    preload="auto"></video>
+  <video id="friendsVideo" src="animacoes/animacao2.mp4"
+    style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; object-fit:cover; z-index:9999; background:#000;"
+    preload="auto"></video>
+  <video id="finalVideo" src="animacoes/animacao3.mp4"
+    style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; object-fit:cover; z-index:9999; background:#000;"
+    preload="auto"></video>
 
   <main id="container-jogo" class="aguardando-inicio">
     <button id="trocarModo" type="button">Modo: PC</button>
@@ -47,9 +76,9 @@
     </div>
 
     <div id="painel-missoes">
-        <h3>Missões</h3>
-        <ul></ul>
-      </div>
+      <h3>Missões</h3>
+      <ul></ul>
+    </div>
 
     <div id="controlesMobile" aria-label="Controles do jogo">
       <div class="direcional" aria-label="Movimentação">
@@ -70,6 +99,7 @@
   <div id="endingOverlay" hidden role="dialog" aria-modal="true" aria-label="Animação final e créditos"></div>
   <script src="https://cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.min.js"></script>
   <script src="minigame1.js"></script>
+  <script src="minigame3.js"></script>
   <script src="script.js"></script>
 </body>
 
