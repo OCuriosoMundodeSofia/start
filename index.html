@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#2D3A9F" />
+  <meta name="theme-color" content="#100B2B" />
   <title>O Curioso Mundo de Sofia</title>
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -62,16 +62,29 @@
   <main id="container-jogo" class="aguardando-inicio">
     <button id="trocarModo" type="button">Modo: PC</button>
     <div id="interface-jogo" aria-label="Informações do jogo">
-      <div id="label-cenario" aria-live="polite">O Curioso Mundo de Sofia</div>
       <div id="game-host" aria-label="Área de jogo do Curioso Mundo de Sofia">
+        <div id="label-cenario" aria-live="polite">O Curioso Mundo de Sofia</div>
+        <div id="label-instrucoes" aria-live="polite">WASD / SETAS: mover · E: interagir</div>
+
         <div id="loadingOverlay" hidden role="status" aria-live="polite">
           <div class="loading-card">
             <div class="loading-spinner" aria-hidden="true">✦</div><strong>Carregando o mundo de Sofia...</strong>
             <p>Aguarde enquanto os cenários e personagens são preparados.</p>
           </div>
         </div>
+
+        <div id="dialogoOverlay" class="dialogo-overlay" hidden aria-hidden="true">
+          <section class="dialogo-painel" role="dialog" aria-modal="true" aria-labelledby="dialogoTexto">
+            <div class="dialogo-retrato">
+              <img id="dialogoRetrato" src="assets/sprites/characters/sofia/default/sofia-pijama0.png" alt="Sofia" />
+            </div>
+            <div class="dialogo-corpo">
+              <p id="dialogoTexto" aria-live="polite"></p>
+              <span id="dialogoContinuar">Pressione E para continuar <span aria-hidden="true">▶</span></span>
+            </div>
+          </section>
+        </div>
       </div>
-      <div id="label-instrucoes" aria-live="polite">WASD / SETAS: mover · E: interagir</div>
       <div id="label-aviso" role="status" aria-live="polite" hidden></div>
     </div>
 
@@ -97,6 +110,12 @@
   </main>
 
   <div id="endingOverlay" hidden role="dialog" aria-modal="true" aria-label="Animação final e créditos"></div>
+  <div id="cursorCometa" aria-hidden="true">
+    <span class="cometa-cauda"></span>
+    <span class="cometa-cabeca"></span>
+    <span class="cometa-particula particula-1"></span>
+    <span class="cometa-particula particula-2"></span>
+  </div>
   <script src="https://cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.min.js"></script>
   <script src="minigame1.js"></script>
   <script src="minigame3.js"></script>

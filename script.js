@@ -43,8 +43,7 @@
     tile_hall_b: "assets/sprites/tiles/hallway_b.png",
     tile_grass_a: "assets/sprites/tiles/grass_a.png",
     tile_grass_b: "assets/sprites/tiles/grass_b.png",
-    tile_concrete_a: "assets/sprites/tiles/concrete_a.png",
-    tile_concrete_b: "assets/sprites/tiles/concrete_b.png",
+    tile_concrete: "assets/sprites/tiles/concrete.png",
     tile_wall_front: "assets/sprites/tiles/wall_house_front.png",
     tile_wall_other: "assets/sprites/tiles/wall_house_other.png",
     tile_fence_h: "assets/sprites/tiles/fence_h.png",
@@ -93,20 +92,29 @@
     obj_table: "assets/sprites/objects/table.png",
     obj_fridge: "assets/sprites/objects/fridge.png",
     obj_sandwich_station: "assets/sprites/objects/sandwich_station.png",
+    obj_sandwich_station2: "assets/sprites/objects/sandwich_station2.png",
     obj_window: "assets/sprites/objects/window.png",
     obj_hutch: "assets/sprites/objects/hutch.png",
     obj_stove: "assets/sprites/objects/stove.png",
     obj_tree: "assets/sprites/objects/tree.png",
     obj_bush: "assets/sprites/objects/bush.png",
-    obj_plant: "assets/sprites/objects/plant.png",
+    obj_bench_zoo1: "assets/sprites/objects/bench_zoo1.png",
+    obj_seat_laysla: "assets/sprites/objects/seat_laysla.png",
+    obj_seat_duda: "assets/sprites/objects/seat_duda.png",
+    obj_seat_horizontal: "assets/sprites/objects/seat_horizontal.png",
+    obj_bench_zoo2: "assets/sprites/objects/bench_zoo2.png",
+    obj_seat_carl: "assets/sprites/objects/seat_carl.png",
+    obj_seat_ellie: "assets/sprites/objects/seat_ellie.png",
+    obj_bench_zoo3: "assets/sprites/objects/bench_zoo3.png",
+    obj_seat_madHatter: "assets/sprites/objects/seat_madHatter.png",
+    obj_seat_left: "assets/sprites/objects/seat_left.png",
     obj_zoo_gate: "assets/sprites/objects/zoo_gate.png",
-    obj_picnic_blanket: "assets/sprites/objects/picnic_blanket.png",
-    obj_picnic_basket: "assets/sprites/objects/picnic_basket.png",
     obj_sign_animals: "assets/sprites/objects/sign_animals.png",
-    obj_fountain: "assets/sprites/objects/fountain.png",
     obj_flower: "assets/sprites/objects/flower.png",
     obj_sofia: "assets/sprites/objects/sofia_bottom.png",
-    obj_cabinet: "assets/sprites/objects/cabinet.png"
+    obj_cat1: "assets/sprites/objects/cat1.png",
+    obj_cat2: "assets/sprites/objects/cat2.png",
+    obj_cat3: "assets/sprites/objects/cat3.png",
   };
 
   // ============================================================
@@ -126,6 +134,14 @@
     },
     frameCount: 4
   };
+
+  // Amigas: mesmo padrão de diretórios e quadros da Sofia (0-3).
+  const FRIENDS = ["duda", "laysla"];
+  function getFriendSpriteFile(name, direction, state, frame) {
+    const folder = state === "walk" ? "walk" : "default";
+    const suffix = direction === "down" ? "" : `-${direction}`;
+    return `assets/sprites/characters/${name}/${folder}/${name}${suffix}${frame}.png`;
+  }
 
   const PLAYER_ANIMATION = {
     movementFrameRate: 8,
@@ -181,18 +197,17 @@
       grid[row][0] = "#";
       grid[row][width - 1] = "#";
     }
-    grid[height - 1][14] = "D";
     grid[height - 1][15] = "D";
-    grid[height - 1][16] = "D";
 
-    for (let col = 3; col <= 26; col += 1) {
-      grid[4][col] = "p";
+    // Circuito semelhante à referência, usando apenas os tiles de caminho já existentes.
+    // Duas passagens horizontais são ligadas pelas laterais do zoológico.
+    for (let col = 4; col <= 25; col += 1) {
+      grid[5][col] = "p";
       grid[15][col] = "p";
     }
-    for (let row = 4; row <= 15; row += 1) {
-      grid[row][3] = "p";
-      grid[row][26] = "p";
-    }
+    for (let row = 1; row <= 15; row += 1) grid[row][4] = "p";
+    for (let row = 5; row <= 15; row += 1) grid[row][25] = "p";
+    // A entrada inferior continua ligada ao circuito e ao spawn original.
     for (let row = 15; row <= 18; row += 1) grid[row][15] = "p";
 
     return grid.map((row) => row.join(""));
@@ -455,44 +470,106 @@
       height: 20,
       layout: createZooLayout(),
       floorFrames: ["tile_grass_a", "tile_grass_b"],
-      pathFrames: ["tile_concrete_a", "tile_concrete_b"],
+      pathFrames: ["tile_concrete"],
       wallFrame: "tile_fence_h",
       wallStyle: "fence",
       spawn: { col: 15, row: 17 },
       portals: [],
       objects: [
-        object("obj_tree", 1, 1, 2, 3, { solid: true, collision: [0.18, 0.48, 0.64, 0.45] }),
-        object("obj_tree", 7, 1, 2, 3, { solid: true, collision: [0.18, 0.48, 0.64, 0.45] }),
-        object("obj_tree", 27, 5, 2, 3, { solid: true, collision: [0.18, 0.48, 0.64, 0.45] }),
-        object("obj_tree", 1, 11, 2, 3, { solid: true, collision: [0.18, 0.48, 0.64, 0.45] }),
-        object("obj_tree", 24, 11, 2, 3, { solid: true, collision: [0.18, 0.48, 0.64, 0.45] }),
-        object("obj_bush", 5, 5, 1, 1, { solid: true }),
-        object("obj_bush", 10, 3, 1, 1, { solid: true }),
-        object("obj_bush", 24, 6, 1, 1, { solid: true }),
-        object("obj_bush", 21, 13, 1, 1, { solid: true }),
-        object("obj_flower", 5, 12, 1, 1),
-        object("obj_flower", 8, 14, 1, 1),
-        object("obj_bench", 10, 13, 1, 1, { solid: true, collision: [0.05, 0.35, 0.9, 0.6] }),
-        object("obj_sofia", 7, 8, 1, 1, { depthOffset: 2 }),
-        object("obj_sofia", 19, 10, 1, 1, { depthOffset: 2 }),
-        object("obj_sofia", 21, 14, 1, 1, { depthOffset: 2 }),
-        object("obj_fountain", 4, 11, 2, 2, { solid: true, collision: [0.1, 0.35, 0.8, 0.6] }),
-        object("obj_picnic_blanket", 13, 8, 4, 2, {
-          action: "mixtures",
-          label: "Estudar as misturas com as amigas",
-          interactionRadius: 104,
+        object("obj_tree", 1.4, 1, 2, 3, { solid: true, collision: [0.18, 0.48, 0.64, 0.45], visualWidth: 60 }),
+        object("obj_tree", 6.6, 1, 2, 3, { solid: true, collision: [0.18, 0.48, 0.64, 0.45], visualWidth: 60 }),
+        object("obj_tree", 27, 1, 2, 3, { solid: true, collision: [0.18, 0.48, 0.64, 0.45], visualWidth: 60 }),
+        object("obj_tree", 7, 6, 2, 3, { solid: true, collision: [0.18, 0.48, 0.64, 0.45], visualWidth: 60 }),
+        object("obj_tree", 19, 9, 2, 3, { solid: true, collision: [0.18, 0.48, 0.64, 0.45], visualWidth: 60 }),
+        object("obj_tree", 6, 17, 2, 3, { solid: true, collision: [0.18, 0.48, 0.64, 0.45], visualWidth: 60 }),
+        object("obj_bush", 11, 2, 1, 1, { solid: true }),
+        object("obj_bush", 16, 3, 1, 1, { solid: true }),
+        object("obj_bush", 10, 12, 1, 1, { solid: true }),
+        object("obj_bush", 23, 12, 1, 1, { solid: true }),
+        object("obj_flower", 16, 2, 1, 1, {depthOffset: -99}),
+        object("obj_flower", 16, 12, 1, 1, {depthOffset: -99}),
+
+        object("obj_seat_laysla", 6, 10, 1, 1, {
+          solid: true, collision: [0.52, 0.47, 0.2, 0.2], visualWidth: 45
+        }),
+        object("obj_bench_zoo1", 7.2, 10.1, 1, 1, {
+          solid: true, collision: [0.04, 0.50, 0.92, 0.43],
+          action: "mixtures", label: "Estudar as misturas com as amigas",
+          interactionRadius: 104, depthOffset: 1, visualWidth: 40
+        }),
+        object("obj_seat_duda", 8.3, 10, 1, 1, {
+          solid: true, collision: [0.1, 0.5, 0.2, 0.18], visualWidth: 45
+        }),
+        object("obj_seat_horizontal", 7.2, 10.5, 1, 1, {
+          solid: true, collision: [0.22, 0.3, 0.66, 0.28], visualWidth: 45
+        }),
+        object("obj_seat_horizontal", 7.2, 9, 1, 1, {
+          solid: true, collision: [0.04, 0.65, 0.5, 0.41], visualWidth: 45
+        }),
+
+        // Mesa superior: Carl e Ellie — Referência a Up.
+        object("obj_seat_ellie", 18.7, 2, 1, 1, {
+          solid: true, collision: [0.52, 0.47, 0.2, 0.2], visualWidth: 45
+        }),
+        object("obj_bench_zoo2", 20, 2, 1, 1, {
+          solid: true, collision: [0.04, 0.50, 0.92, 0.43],
+          action: "easterEgg2", label: "Ouvir a história do casal aventureiro",
+          interactionRadius: 86, depthOffset: 1, visualWidth: 40
+        }),
+        object("obj_seat_carl", 21.3, 2, 1, 1, {
+          solid: true, collision: [0.1, 0.5, 0.2, 0.18], visualWidth: 45
+        }),
+        object("obj_seat_horizontal", 20, 2.4, 1, 1, {
+          solid: true, collision: [0.22, 0.3, 0.66, 0.28], visualWidth: 45
+        }),
+        object("obj_seat_horizontal", 20, 0.9, 1, 1, {
+          solid: true, collision: [0.04, 0.65, 0.5, 0.41], visualWidth: 45
+        }),
+
+        // Mesa inferior: hora do chá do Chapeleiro — Referência a Alice no País das Maravilhas.
+        object("obj_seat_madHatter", 18.8, 11.8, 1, 1, {
+          solid: true, collision: [0.52, 0.47, 0.2, 0.2],
+          visualWidth: 45, action: "easterEgg1",
+          label: "Conversar com o convidado de cartola", interactionRadius: 72,
           depthOffset: 1
         }),
-        object("obj_picnic_basket", 14, 7, 1, 1, { depthOffset: 75 }),
-        object("obj_picnic_basket", 16, 9, 1, 1, { depthOffset: 75 }),
-        object("obj_sign_animals", 22, 3, 3, 2, { depthOffset: 2 }),
-        object("obj_zoo_gate", 22, 0, 4, 3, {
-          solid: true,
-          collision: [0.04, 0.65, 0.92, 0.3],
-          action: "animalsEntrance",
-          label: "Entrada da área dos animais",
-          interactionRadius: 112,
-          depthOffset: 4
+        object("obj_bench_zoo3", 20, 12, 1, 1, {
+          solid: true, collision: [0.12, 0.50, 0.92, 0.56],
+          action: "easterEgg1", label: "Investigar a mesa do chá",
+          interactionRadius: 82, depthOffset: 1, visualWidth: 40
+        }),
+        object("obj_seat_left", 21.1, 11.8, 1, 1, {
+          solid: true, collision: [-0.4, 0.68, 0.66, 0.25], visualWidth: 45
+        }),
+        object("obj_seat_horizontal", 20, 12.4, 1, 1, {
+          solid: true, collision: [0.22, 0.3, 0.66, 0.28], visualWidth: 45
+        }),
+        object("obj_seat_horizontal", 20, 10.9, 1, 1, {
+          solid: true, collision: [0.04, 0.65, 0.5, 0.41], visualWidth: 45
+        }),
+
+        object("obj_cat1", 16, 3, 1, 1, { 
+          solid: true, collision: [0.12, 0.50, 0.92, 0.56],
+          action: "garfield", label: "Acariciar gato",
+          interactionRadius: 82, depthOffset: 2,
+        }),
+        object("obj_cat2", 14, 3, 1, 1, { 
+          solid: true, collision: [0.12, 0.5, 0.92, 0.56],
+          action: "cat2", label: "Acariciar gato",
+          interactionRadius: 82, depthOffset: 1,
+        }),
+        object("obj_cat3", 12, 3, 1, 1, { 
+          solid: true, collision: [0.12, 0.50, 0.92, 0.56],
+          action: "cat3", label: "Acariciar gato",
+          interactionRadius: 82, depthOffset: 1,
+         }),
+
+
+        object("obj_sign_animals", 2.7, 3, 3, 2, { depthOffset: 2, visualWidth: 40 }),
+        object("obj_zoo_gate", 4, 0, 4, 3, {
+          solid: true, collision: [0.04, 0.65, 0.92, 0.3],
+          action: "animalsEntrance", label: "Entrada da área dos animais",
+          interactionRadius: 130, depthOffset: 4, visualWidth: 50
         })
       ]
     }
@@ -538,10 +615,21 @@
       this.progress = { sandwiches: false, puzzle: false, look: false, phone: false, zoo: false, mixtures: false, animals: false };
       this.transitioning = false;
       this.dialogueOpen = false;
+      this.dialogueVisible = false;
+      this.dialogueOverlay = null;
+      this.dialogueText = null;
+      this.dialoguePortrait = null;
+      this.dialogueSequence = null;
+      this.dialogueIndex = 0;
+      this.dialogueOnComplete = null;
+      this.preMixturesDialogueSeen = false;
+      this.friendsWalking = false;
+      this.friendsAtGate = false;
+      this.friendSprites = new Map();
+      this.npcCameraFocus = null;
       this.scenarioViews = new Map();
       this.objectInstances = [];
       this.lastHudText = "";
-      this.noticeUntil = 0;
       this.noticeMessage = "";
       this.portalLockCooldown = 0;
     }
@@ -549,6 +637,20 @@
     preload() {
       for (const [key, path] of Object.entries(TILE_ASSETS)) this.load.image(key, path);
       for (const [key, path] of Object.entries(OBJECT_ASSETS)) this.load.image(key, path);
+
+      // Sequências completas de 4 quadros para Duda e Laysla.
+      for (const name of FRIENDS) {
+        for (const direction of CHARACTER_SPRITES.directions) {
+          for (let frame = 0; frame < CHARACTER_SPRITES.frameCount; frame += 1) {
+            this.load.image(`friend-${name}-${direction}-idle-${frame}`,
+              getFriendSpriteFile(name, direction, "idle", frame));
+            if (frame > 0) {
+              this.load.image(`friend-${name}-${direction}-walk-${frame}`,
+                getFriendSpriteFile(name, direction, "walk", frame));
+            }
+          }
+        }
+      }
 
       for (const outfit of Object.keys(CHARACTER_SPRITES.outfits)) {
         for (const direction of CHARACTER_SPRITES.directions) {
@@ -568,6 +670,8 @@
     }
 
     create() {
+      // O Phaser não deve pintar um fundo azul retangular ao redor do mapa.
+      this.cameras.main.setBackgroundColor("rgba(0, 0, 0, 0)");
       this.buildAllScenarios();
 
       const initial = MAPS[this.currentMapId];
@@ -613,6 +717,29 @@
         }
       }
 
+      // Animações das amigas com 4 quadros: quadro 0 parado + passos 1, 2 e 3.
+      for (const name of FRIENDS) {
+        for (const direction of CHARACTER_SPRITES.directions) {
+          const idleKey = `friend-${name}-${direction}-idle`;
+          const walkKey = `friend-${name}-${direction}-walk`;
+          const idleFrames = Array.from({ length: 4 }, (_, i) => ({
+            key: `friend-${name}-${direction}-idle-${i}`
+          })).filter((frame) => this.textures.exists(frame.key));
+          if (idleFrames.length) {
+            this.anims.create({ key: idleKey, frames: idleFrames,
+              frameRate: PLAYER_ANIMATION.idleFrameRate, repeat: -1 });
+          }
+          const walkFrames = [
+            { key: `friend-${name}-${direction}-idle-0` },
+            ...[1, 2, 3].map((i) => ({ key: `friend-${name}-${direction}-walk-${i}` }))
+          ].filter((frame) => this.textures.exists(frame.key));
+          if (walkFrames.length > 1) {
+            this.anims.create({ key: walkKey, frames: walkFrames,
+              frameRate: PLAYER_ANIMATION.movementFrameRate, repeat: -1 });
+          }
+        }
+      }
+
       this.playerDirection = "down";
       this.player = this.add.sprite(
         this.playerState.x + PLAYER_SIZE / 2,
@@ -643,20 +770,9 @@
           instructions.textContent = parts.slice(1).join(separator) || "WASD / SETAS: mover  ·  E: interagir";
         }
       };
-      this.notice = {
-        visible: false,
-        setText(text) {
-          const element = document.querySelector("#label-aviso");
-          if (element) element.textContent = text;
-          return this;
-        },
-        setVisible(visible) {
-          this.visible = visible;
-          const element = document.querySelector("#label-aviso");
-          if (element) element.hidden = !visible;
-          return this;
-        }
-      };
+      this.dialogueOverlay = document.querySelector("#dialogoOverlay");
+      this.dialogueText = document.querySelector("#dialogoTexto");
+      this.dialoguePortrait = document.querySelector("#dialogoRetrato");
 
       this.keys = this.input.keyboard.addKeys({
         w: Phaser.Input.Keyboard.KeyCodes.W,
@@ -673,6 +789,7 @@
       this.game.events.on("minigame:closed", this.onMinigameClosed, this);
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
         this.game.events.off("minigame:closed", this.onMinigameClosed, this);
+        document.body.classList.remove("dialogo-aberto");
         if (window.ZooMainScene === this) window.ZooMainScene = null;
       });
 
@@ -684,7 +801,13 @@
     }
 
     update(_time, delta) {
-      if (this.minigameOpen || this.dialogueOpen || this.transitioning) return;
+      if (this.dialogueOpen) {
+        if (this.dialogueVisible && Phaser.Input.Keyboard.JustDown(this.keys.interact)) {
+          this.closeDialogue();
+        }
+        return;
+      }
+      if (this.minigameOpen || this.transitioning) return;
 
       if (!this.interactionAnimating) {
         this.movePlayer(Math.min(delta, 50) / 1000);
@@ -700,6 +823,7 @@
         !this.interactionAnimating &&
         Phaser.Input.Keyboard.JustDown(this.keys.interact)
       ) {
+        // Mesmo sem alvo, Sofia executa a animação, mas não abre diálogo.
         this.playInteractionAnimation();
       }
     }
@@ -713,7 +837,12 @@
         if (portal.col === playerTile.col && portal.row === playerTile.row) {
           if (portal.locked && !(this.progress.sandwiches && this.progress.puzzle && this.progress.look && this.progress.phone)) {
             if (this.time.now > this.portalLockCooldown) {
-              this.showNotice("A saída está trancada. Prepare os sanduíches, conclua o quebra-cabeça e o look, depois atenda a ligação das suas amigas.");
+              const pending = [];
+              if (!this.progress.sandwiches) pending.push("preparar os sanduíches");
+              if (!this.progress.puzzle) pending.push("montar meu quebra-cabeça");
+              if (!this.progress.look) pending.push("trocar de roupa");
+              if (!this.progress.phone) pending.push("falar com as meninas pelo telefone");
+              this.showNotice(`Sofia: Opa, antes de sair ainda preciso ${pending.join(", ").replace(/, ([^,]+)$/, " e $1")}!`);
               this.portalLockCooldown = this.time.now + 3500;
             }
             return;
@@ -889,7 +1018,7 @@
         return rug.center;
       }
       if (symbol === "p") {
-        const frames = map.pathFrames || ["tile_concrete_a", "tile_concrete_b"];
+        const frames = map.pathFrames || ["tile_concrete"];
         return frames[(row * 3 + col * 5) % frames.length];
       }
       if (symbol === "D") {
@@ -1106,8 +1235,8 @@
 
       const visibleWidth = camera.width / camera.zoom;
       const visibleHeight = camera.height / camera.zoom;
-      const centerX = this.playerState.x + this.playerState.width / 2;
-      const centerY = this.playerState.y + this.playerState.height / 2;
+      const centerX = this.npcCameraFocus?.x ?? (this.playerState.x + this.playerState.width / 2);
+      const centerY = this.npcCameraFocus?.y ?? (this.playerState.y + this.playerState.height / 2);
 
       const mapFitsX = worldWidth <= visibleWidth;
       const mapFitsY = worldHeight <= visibleHeight;
@@ -1167,7 +1296,6 @@
       let text = `${map.title}  ·  WASD/SETAS mover  ·  E interagir`;
       if (target) text = `E  ·  ${target.label}`;
       this.setHudText(text);
-      if (this.notice.visible && this.time.now > this.noticeUntil) this.notice.setVisible(false);
     }
 
     setHudText(text) {
@@ -1176,10 +1304,95 @@
       this.lastHudText = text;
     }
 
-    showNotice(message, duration = 2600) {
-      this.noticeMessage = message;
-      this.noticeUntil = this.time.now + duration;
-      this.notice.setText(message).setVisible(true);
+    // Easter eggs utilizam a caixa de diálogo existente, com falas em sequência.
+    // A tecla E (ou o botão E do celular) avança uma fala por vez.
+    showDialogueSequence(lines, onComplete = null) {
+      if (!Array.isArray(lines) || lines.length === 0) return;
+      this.dialogueOnComplete = onComplete;
+      this.dialogueSequence = lines;
+      this.dialogueIndex = 0;
+      this.showDialogueStep();
+    }
+
+    showDialogueStep() {
+      const line = this.dialogueSequence?.[this.dialogueIndex];
+      if (!line) return;
+      this.dialogueOpen = true;
+      this.dialogueVisible = true;
+      this.releaseAllDirections();
+
+      const speaker = line.speaker || "Sofia";
+      if (this.dialogueText) {
+        this.dialogueText.textContent = `${speaker}: ${line.text}`;
+        this.dialogueText.scrollTop = 0;
+      }
+      if (this.dialoguePortrait) {
+        // Reutiliza os próprios sprites existentes como retratos, sem assets extras.
+        this.dialoguePortrait.src = OBJECT_ASSETS[line.portrait] ||
+          getCharacterSpriteFile(this.getCurrentOutfit(), "down", "idle", 0);
+        this.dialoguePortrait.alt = speaker;
+      }
+      if (this.dialogueOverlay) {
+        this.dialogueOverlay.hidden = false;
+        this.dialogueOverlay.setAttribute("aria-hidden", "false");
+      }
+      document.body.classList.add("dialogo-aberto");
+    }
+
+    showNotice(message) {
+      // Avisos convencionais são independentes de sequências de easter eggs.
+      this.dialogueSequence = null;
+      this.dialogueIndex = 0;
+      this.dialogueOnComplete = null;
+      this.noticeMessage = String(message);
+      this.dialogueOpen = true;
+      this.dialogueVisible = true;
+      this.releaseAllDirections();
+
+      if (this.dialogueText) {
+        this.dialogueText.textContent = this.noticeMessage;
+      }
+
+      if (this.dialoguePortrait) {
+        this.dialoguePortrait.src = getCharacterSpriteFile(
+          this.getCurrentOutfit(),
+          "down",
+          "idle",
+          0
+        );
+        this.dialoguePortrait.alt = "Sofia";
+      }
+
+      if (this.dialogueOverlay) {
+        this.dialogueOverlay.hidden = false;
+        this.dialogueOverlay.setAttribute("aria-hidden", "false");
+      }
+
+      document.body.classList.add("dialogo-aberto");
+    }
+
+    closeDialogue() {
+      if (!this.dialogueVisible) return;
+
+      // Enquanto restarem falas, E avança sem liberar a movimentação.
+      if (this.dialogueSequence && this.dialogueIndex + 1 < this.dialogueSequence.length) {
+        this.dialogueIndex += 1;
+        this.showDialogueStep();
+        return;
+      }
+      const onComplete = this.dialogueOnComplete;
+      this.dialogueOnComplete = null;
+      this.dialogueSequence = null;
+      this.dialogueIndex = 0;
+      this.dialogueVisible = false;
+      this.dialogueOpen = false;
+      if (this.dialogueOverlay) {
+        this.dialogueOverlay.hidden = true;
+        this.dialogueOverlay.setAttribute("aria-hidden", "true");
+      }
+      document.body.classList.remove("dialogo-aberto");
+      this.releaseAllDirections();
+      if (typeof onComplete === "function") onComplete();
     }
 
     updateMissionPanel() {
@@ -1193,7 +1406,7 @@
         { key: "phone", text: "Atender a ligação das amigas no quarto" },
         { key: "zoo", text: "Sair de casa para o zoológico" },
         { key: "mixtures", text: "Estudar as misturas com as amigas no piquenique" },
-        { key: "animals", text: "Siga uma das amigas até o portão de entrada da área dos animais" }
+        { key: "animals", text: "Encontre Duda e Laysla no portão da área dos animais" }
       ];
 
       const currentMission = missions.find(
@@ -1211,61 +1424,128 @@
     }
 
     interact() {
-      if (this.minigameOpen) return;
-      const target = this.getNearbyTarget();
-      if (!target) {
-        this.showNotice("Chegue mais perto de um objeto.");
+      if (this.dialogueOpen) {
+        if (this.dialogueVisible) this.closeDialogue();
         return;
       }
+      if (this.minigameOpen || this.transitioning) return;
+      const target = this.getNearbyTarget();
+      if (!target) return;
 
       switch (target.action) {
         case "sandwiches":
-          if (this.progress.sandwiches) { this.showNotice("Os sanduíches já estão prontos!"); break; }
+          if (this.progress.sandwiches) { this.showNotice("Sofia: Os sanduíches já estão prontos! Acho que as meninas vão adorar."); break; }
           this.progress.sandwiches = true;
+          // Troca apenas a textura da bancada, preservando posição e colisão.
+          const station = this.objectInstances.find(item =>
+            item.mapId === "kitchen" && item.definition.sprite === "obj_sandwich_station"
+          );
+          if (station && this.textures.exists("obj_sandwich_station2")) {
+            const width = station.sprite.displayWidth;
+            const height = station.sprite.displayHeight;
+            station.sprite.setTexture("obj_sandwich_station2");
+            station.sprite.setDisplaySize(width, height);
+          }
           this.showNotice("Sofia: Prontinho! Sanduíches preparados. Agora posso continuar lendo meu livro na sala.", 4200);
           break;
         case "puzzle":
-          if (!this.progress.sandwiches) { this.showNotice("Primeiro, vá à cozinha e prepare os sanduíches."); break; }
-          if (this.progress.puzzle) { this.showNotice("O quebra-cabeça já está montado."); break; }
+          if (!this.progress.sandwiches) { this.showNotice("Sofia: Ai, quase esqueci dos sanduíches! Melhor passar na cozinha antes de montar meu quebra-cabeça."); break; }
+          if (this.progress.puzzle) { this.showNotice("Sofia: Adorei montar esse cometa! Agora preciso ir ao quarto trocar de roupa."); break; }
           this.openMinigame(target.action);
           break;
         case "look":
-          if (!this.progress.puzzle) { this.showNotice("Antes de escolher o look, termine o quebra-cabeça na sala de estar."); break; }
-          if (this.progress.look) { this.showNotice("Você já escolheu seu look!"); break; }
+          if (!this.progress.puzzle) { this.showNotice("Sofia: Ainda tenho um tempinho antes de sair. Vou terminar aquele quebra-cabeça na sala!"); break; }
+          if (this.progress.look) { this.showNotice("Sofia: Esse é meu look preferido! Agora sim estou pronta para o zoológico."); break; }
           this.openMinigame(target.action);
           break;
         case "phone":
-          if (!this.progress.puzzle || !this.progress.look) { this.showNotice("Sofia: O telefone não está tocando."); break; }
+          if (!this.progress.puzzle || !this.progress.look) { this.showNotice(!this.progress.puzzle ? "Sofia: As meninas ainda não ligaram. Vou aproveitar pra montar meu quebra-cabeça na sala!" : "Sofia: As meninas ainda não ligaram. Acho que dá tempo de escolher minha roupa!"); break; }
           if (this.progress.phone) { this.showNotice("Sofia: Até já, meninas! Estou indo encontrar vocês."); break; }
           this.progress.phone = true;
           this.showNotice("Sofia: Oi, meninas! Já estou pronta e com os sanduíches.\nAmiga: Estamos esperando você no zoológico!\nSofia: Estou a caminho!", 6500);
           break;
         case "mixtures":
           if (this.progress.mixtures) {
-            this.showNotice("As misturas já foram estudadas com as amigas!");
+            this.showNotice("Sofia: Foi tão legal aprender com as meninas! Vou encontrar as duas perto do portão dos animais.");
             break;
           }
           this.playPreMixturesCutscene();
           break;
+        case "easterEgg1":
+          this.showDialogueSequence([
+            { speaker: "Sofia", text: "Uma mesa de chá no meio do zoológico? Que piquenique curioso!" },
+            { speaker: "Chapeleiro", portrait: "obj_seat_madHatter", text: "Curioso? Ora, aqui qualquer hora é uma excelente hora para o chá!" },
+            { speaker: "Sofia", text: "E se eu tiver chegado atrasada?" },
+            { speaker: "Chapeleiro", portrait: "obj_seat_madHatter", text: "Atrasada para quê? O melhor das festas é quando alguém novo aparece!" },
+            { speaker: "Sofia", text: "Acho que encontrei um cantinho do País das Maravilhas..." }
+          ]);
+          break;
+        case "easterEgg2":
+          this.showDialogueSequence([
+            { speaker: "Sofia", text: "Que caderno cheio de mapas! Vocês estão planejando uma aventura?" },
+            { speaker: "Ellie", portrait: "obj_seat_ellie", text: "Ainda sonho em conhecer as cachoeiras mais incríveis do mundo!" },
+            { speaker: "Carl", portrait: "obj_seat_carl", text: "Desde que a nossa casa não precise sair voando outra vez..." },
+            { speaker: "Sofia", text: "Uma casa voadora? Só se vocês tiverem muitos balões!" },
+            { speaker: "Ellie", portrait: "obj_seat_ellie", text: "Com imaginação e boa companhia, toda aventura pode começar aqui mesmo." }
+          ]);
+          break;
+        case "garfield":
+          this.showDialogueSequence([
+            { speaker: "Sofia", text: "Que gatinho fofo!" },
+            { speaker: "Gato", portrait: "obj_cat1", text: "Entrosa não, tô só esperando aquele casal dar mole com a lasanha pra eu pegar." },
+            { speaker: "Sofia", text: "Oxi!" },
+          ]);
+          break;
+        case "cat2":
+          this.showDialogueSequence([
+            { speaker: "Sofia", text: "Que gatinho fofo!" },
+            { speaker: "Gato", portrait: "obj_cat2", text: "Miau." },
+          ]);
+          break;
+        case "cat3":
+          this.showDialogueSequence([
+            { speaker: "Sofia", text: "Que gatinho fofo!" },
+            { speaker: "Gato", portrait: "obj_cat3", text: "Miau." },
+          ]);
+          break;
         case "animalsEntrance":
           if (!this.progress.mixtures) {
-            this.showNotice("Termine de estudar as misturas com as amigas no piquenique primeiro.");
+            this.showNotice("Sofia: Estou doida pra ver os animais, mas primeiro quero aproveitar o piquenique com as meninas!");
             break;
           }
           if (this.progress.animals) {
-            this.showNotice("A área dos animais já foi concluída!");
+            this.showNotice("Sofia: Hoje o dia foi muito legal!");
+            break;
+          }
+          if (!this.friendsAtGate) {
             break;
           }
           this.openMinigame("animals");
           break;
         default:
-          this.showNotice("Esta interação ainda está sendo preparada.");
+          this.showNotice("Sofia: Hmm... Acho que não preciso mexer nisso agora.");
       }
     }
 
-    // Ponto de Pausa 2: Vídeo de interação com as amigas antes do minigame de misturas
+    // Ponto de Pausa 2: diálogo com as amigas -> segunda animação -> misturas.
     playPreMixturesCutscene() {
+      if (!this.preMixturesDialogueSeen) {
+        this.preMixturesDialogueSeen = true;
+        this.showDialogueSequence([
+          { speaker: "Sofia", text: "Meninas! Finalmente encontrei vocês. Trouxe os sanduíches!" },
+          { speaker: "Laysla", portrait: "laysla", text: "Ainda bem! Estávamos esperando por você para começar o piquenique." },
+          { speaker: "Duda", portrait: "duda", text: "E já que estamos com tanta comida, que tal descobrir quais são misturas homogêneas e heterogêneas?" },
+          { speaker: "Sofia", text: "Boa ideia! Vamos observar tudo com atenção." }
+        ], () => this.playFriendsVideo());
+        return;
+      }
+      this.playFriendsVideo();
+    }
+
+    playFriendsVideo() {
       this.dialogueOpen = true;
+      this.dialogueVisible = false;
+      document.body.classList.remove("dialogo-aberto");
       this.releaseAllDirections();
 
       const friendsVideo = getElement("#friendsVideo");
@@ -1292,7 +1572,7 @@
     openMinigame(minigameId) {
       const data = MINIGAMES[minigameId];
       if (!data) {
-        this.showNotice("Este minigame ainda não foi configurado.");
+        this.showNotice("Sofia: Parece que não dá pra fazer isso agora. Vou tentar outra coisa.");
         return;
       }
       this.minigameOpen = true;
@@ -1300,26 +1580,158 @@
       document.body.classList.add("em-minigame");
       const custom = (window.MINIGAME_SCENES || []).find((m) => m.id === minigameId);
       this.scene.launch(custom ? custom.key : "MiniGameScene", { minigameId, ...data });
+      // A cena principal, pausada, ainda seria desenhada atrás do minigame.
+      // Ocultá-la permite que as partes não preenchidas do canvas revelem
+      // o mesmo degradê azul/roxo usado no restante da página.
+      this.scene.setVisible(false);
       this.scene.pause();
     }
 
     onMinigameClosed(minigameId, completed = true) {
       this.minigameOpen = false;
       document.body.classList.remove("em-minigame");
+      // Volta a desenhar o cenário principal quando o minigame é fechado,
+      // inclusive se o jogador sair sem concluí-lo.
+      this.scene.setVisible(true);
       if (!completed) return;
       if (minigameId === "puzzle") {
         this.progress.puzzle = true;
-        this.showNotice("Quebra-cabeça concluído! Agora vá ao quarto e escolha seu look.", 4200);
+        this.showNotice("Sofia: Consegui montar o cometa! Que história incrível a da Caroline Herschel! Agora vou ao quarto escolher minha roupa.", 4200);
       } else if (minigameId === "look") {
         this.progress.look = true;
         this.refreshPlayerAppearance();
-        this.showNotice("Look escolhido! Agora atenda o celular na mesa do quarto ao lado da cama.", 4200);
+        this.showNotice("Sofia: Prontinha! Opa, será que são as meninas ligando? Vou pegar meu celular na mesinha ao lado da cama.", 4200);
       } else if (minigameId === "mixtures") {
         this.progress.mixtures = true;
-        this.showNotice("Parabéns! Agora siga uma das amigas até o portão de entrada da área dos animais.", 5000);
+        this.showDialogueSequence([
+          { speaker: "Duda", portrait: "obj_seat_duda", text: "A gente já aprendeu sobre misturas. Mas eu tive outra ideia!" },
+          { speaker: "Sofia", text: "Qual?" },
+          { speaker: "Duda", portrait: "obj_seat_duda", text: "Que tal aprender biologia na prática? Podemos ir perto das jaulas e observar os animais!" },
+          { speaker: "Laysla", portrait: "obj_seat_laysla", text: "Adorei! Vamos até o portão e esperamos a Sofia lá." },
+          { speaker: "Sofia", text: "Combinado! Vou encontrar vocês na entrada." }
+        ], () => this.startFriendsWalkToGate());
       } else if (minigameId === "animals") {
         this.progress.animals = true;
         this.playFinalAnimationAndCredits();
+      }
+    }
+
+    // Após o diálogo de Duda, as amigas saem do banco e seguem o circuito
+    // do parque até a entrada dos animais; Sofia permanece no mapa.
+    startFriendsWalkToGate() {
+      if (this.friendsWalking || this.friendsAtGate || this.currentMapId !== "zoo") return;
+      this.friendsWalking = true;
+      this.transitioning = true;
+      this.releaseAllDirections();
+      const specs = [
+        { name: "duda", seat: "obj_seat_duda", col: 8.3, row: 10,
+          waypoints: [[9.1, 12.5], [5.1, 12.5], [5.1, 4.2], [6.4, 3.9]] },
+        { name: "laysla", seat: "obj_seat_laysla", col: 6, row: 10,
+          waypoints: [[6.2, 12.1], [4.25, 12.1], [4.25, 4.1], [5.5, 3.8]] }
+      ];
+      let finished = 0;
+      for (const spec of specs) {
+        const seatInstance = this.objectInstances.find((item) =>
+          item.mapId === "zoo" && item.definition.sprite === spec.seat);
+        if (seatInstance) {
+          seatInstance.sprite.setTexture("obj_seat_left");
+          seatInstance.sprite.setFlipX(spec.name === "laysla");
+          seatInstance.sprite.setDisplaySize(45, 45 * seatInstance.sprite.height / seatInstance.sprite.width);
+          seatInstance.sprite.setVisible(true);
+          // O banco vazio permanece sólido; a personagem é um sprite separado.
+        }
+        const x = (spec.col + 0.5) * TILE_SIZE;
+        const y = (spec.row + 1) * TILE_SIZE;
+        const idleFrame = `friend-${spec.name}-down-idle-0`;
+        const fallbackKey = spec.seat;
+        const textureKey = this.textures.exists(idleFrame) ? idleFrame :
+          (this.getFriendFallbackTexture(spec.name, "down", true) || fallbackKey);
+        const sprite = this.add.sprite(x, y, textureKey)
+          .setOrigin(0.5, 1).setDisplaySize(38, 44).setDepth(y + 2);
+        this.friendSprites.set(spec.name, sprite);
+        const points = spec.waypoints.map(([col, row]) => ({
+          x: col * TILE_SIZE, y: row * TILE_SIZE
+        }));
+        let segment = 0;
+        const next = () => {
+          if (segment >= points.length) {
+            this.setFriendAnimation(spec.name, "down", false);
+            // Pequena colisão junto aos pés: Sofia não atravessa as amigas
+            // enquanto elas aguardam perto da entrada.
+            this.objectInstances.push({
+              mapId: "zoo", definition: { sprite: `friend-${spec.name}`, action: null },
+              sprite, collider: { x: sprite.x - 7, y: sprite.y - 10, width: 14, height: 10 }
+            });
+            finished += 1;
+            if (finished === specs.length) {
+              this.friendsWalking = false;
+              this.friendsAtGate = true;
+              this.npcCameraFocus = null;
+              this.transitioning = false;
+              this.updateCamera();
+              this.releaseAllDirections();
+              // As personagens ficam visíveis e imóveis junto ao portão.
+            }
+            return;
+          }
+          const point = points[segment++];
+          const dx = point.x - sprite.x;
+          const dy = point.y - sprite.y;
+          const direction = Math.abs(dx) > Math.abs(dy)
+            ? "right" : (dy < 0 ? "up" : "down");
+          sprite.setFlipX(direction === "right" && dx < 0);
+          this.setFriendAnimation(spec.name, direction, true);
+          const distance = Math.hypot(dx, dy);
+          this.tweens.add({
+            targets: sprite, x: point.x, y: point.y,
+            duration: Math.max(200, distance / PLAYER_SPEED * 1000),
+            ease: "Linear",
+            onUpdate: () => {
+              sprite.setDepth(sprite.y + 2);
+              // Segue as amigas sem mover Sofia enquanto a cena acontece.
+              const group = [...this.friendSprites.values()];
+              this.npcCameraFocus = {
+                x: group.reduce((sum, friend) => sum + friend.x, 0) / group.length,
+                y: group.reduce((sum, friend) => sum + friend.y, 0) / group.length
+              };
+              this.updateCamera();
+            },
+            onComplete: next
+          });
+        };
+        next();
+      }
+    }
+
+    getFriendFallbackTexture(name, direction, walking) {
+      const dirs = [direction, ...CHARACTER_SPRITES.directions.filter(d => d !== direction)];
+      for (const dir of dirs) {
+        const states = walking ? ["walk", "idle"] : ["idle", "walk"];
+        for (const state of states) {
+          for (let i = state === "walk" ? 1 : 0; i < 4; i++) {
+            const key = `friend-${name}-${dir}-${state}-${i}`;
+            if (this.textures.exists(key)) return key;
+          }
+        }
+      }
+      return null;
+    }
+
+    setFriendAnimation(name, direction, walking) {
+      const sprite = this.friendSprites.get(name);
+      if (!sprite) return;
+      const state = walking ? "walk" : "idle";
+      const key = `friend-${name}-${direction}-${state}`;
+      if (this.anims.exists(key)) {
+        sprite.play(key, true);
+      } else {
+        const alternative = CHARACTER_SPRITES.directions.map(dir => `friend-${name}-${dir}-${state}`).find(k => this.anims.exists(k));
+        if (alternative) sprite.play(alternative, true);
+        else {
+          sprite.anims.stop();
+          const fallback = this.getFriendFallbackTexture(name, direction, walking);
+          if (fallback) sprite.setTexture(fallback);
+        }
       }
     }
 
@@ -1327,14 +1739,14 @@
       if (this.transitioning) return;
       this.transitioning = true;
       this.progress.zoo = true;
-      this.showNotice("Sofia está a caminho do zoológico...", 2000);
+      this.showNotice("Sofia: Tudo pronto! Lá vou eu encontrar as meninas no zoológico!", 2000);
       this.cameras.main.fadeOut(450, 45, 58, 159);
       this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
         this.loadScenario(portal.to, portal.spawn);
         this.cameras.main.fadeIn(600, 45, 58, 159);
         this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE, () => {
           this.transitioning = false;
-          this.showNotice("Zoológico! Sofia encontrou suas amigas. Vamos começar o piquenique!", 4200);
+          this.showNotice("Sofia: Cheguei! Onde será que as meninas estão? Vou procurar a mesa do nosso piquenique.", 4200);
         });
       });
     }
@@ -1342,6 +1754,8 @@
     // Ponto de Pausa 3: Vídeo final seguido pelos créditos nomeados como Credits
     playFinalAnimationAndCredits() {
       this.dialogueOpen = true;
+      this.dialogueVisible = false;
+      document.body.classList.remove("dialogo-aberto");
       this.releaseAllDirections();
 
       const finalVideo = getElement("#finalVideo");
@@ -1363,41 +1777,7 @@
     }
 
     playCredits() {
-      const overlay = document.querySelector("#endingOverlay");
-      if (!overlay) {
-        this.dialogueOpen = false;
-        return;
-      }
-      overlay.hidden = false;
-      overlay.innerHTML = `
-        <div class="credits-container">
-          <div class="credits-scroll" id="scrollContent">
-            <h1>O CURIOSO MUNDO DE SOFIA</h1>
-            <p>Parabéns por completar esta jornada incrível de aprendizado, amizade e descobertas!</p>
-            
-            <h2>CRÉDITOS DE DESENVOLVIMENTO</h2>
-            <p><strong>Direção Criativa</strong><br>Equipe O Curioso Mundo de Sofia</p>
-            <p><strong>Design de Jogos & Programação</strong><br>Phaser & Engine de IA</p>
-            <p><strong>Roteiro & História</strong><br>Aventura Educativa e Interativa</p>
-            
-            <h2>AGRADECIMENTOS ESPECIAIS</h2>
-            <p>Às amigas Duda, Carol e Stephany por tornarem o piquenique inesquecível.</p>
-            <p>A Caroline Herschel pela inspiração astronômica.</p>
-            <p>A você por jogar e acompanhar a história até o fim!</p>
-            
-            <h1 style="margin-top: 60px;">FIM</h1>
-          </div>
-        </div>
-        <button id="fecharCreditos" type="button">SAIR PARA O MENU</button>
-      `;
-
-      setTimeout(() => {
-        const btn = overlay.querySelector("#fecharCreditos");
-        if (btn) btn.style.display = "block";
-        btn.addEventListener("click", () => {
-          window.location.reload();
-        }, { once: true });
-      }, 24000);
+      showCreditsScreen(false);
     }
 
     releaseAllDirections() {
@@ -1433,8 +1813,8 @@
         wordWrap: { width: VIEW_WIDTH - 70 }
       }).setOrigin(0.5);
 
-      this.add.text(VIEW_WIDTH / 2, 165, `${description}\n\nO espaço de integração está pronto para receber a mecânica.`, {
-        fontFamily: '"Pixelify Sans", monospace',
+      this.add.text(VIEW_WIDTH / 2, 165, `${description}\n\n`, {
+        fontFamily: '"DM Sans", sans-serif',
         fontSize: "11px",
         color: "#FFFFFF",
         align: "center",
@@ -1479,6 +1859,206 @@
   let orientationLockRequested = false;
 
   const getElement = (selector) => document.querySelector(selector);
+
+  // Usada tanto pelo botão do menu quanto pelo final do jogo.
+  function showCreditsScreen(fromMenu = true) {
+    const overlay = getElement("#endingOverlay");
+    if (!overlay) return;
+    overlay.classList.remove("overlay-about");
+    overlay.hidden = false;
+    overlay.innerHTML = `
+      <div class="credits-container">
+        <div class="credits-scroll">
+          <div class="credits-header">
+            <h1>O CURIOSO MUNDO DE SOFIA</h1>
+            <p class="credits-tagline">Uma aventura de amizade, ciência, observação e descobertas!</p>
+            <p class="credits-subtitle">Construído entre diálogos, curiosidade e horas de experimentação.</p>
+          </div>
+
+          <section class="credits-section">
+            <h2>CRÉDITOS DE DESENVOLVIMENTO</h2>
+            <div class="credits-role">
+              <h3>Direção Criativa &amp; Visão Artística</h3>
+              <p>Ana Júlia Freitas<br>Levi Vieira</p>
+            </div>
+            <div class="credits-role credits-art-detail">
+              <h3>Ilustrações &amp; Sprites</h3>
+              <p>Ana Júlia Freitas</p>
+            </div>
+            <div class="credits-role">
+              <h3>Design de Jogos &amp; Mecânicas</h3>
+              <p>Levi Vieira<br>Kauã Sousa<br>Bruno Soares</p>
+            </div>
+            <div class="credits-role">
+              <h3>Programação &amp; Sistemas</h3>
+              <p>Levi Vieira<br>Kauã Sousa<br>Bruno Soares</p>
+            </div>
+            <div class="credits-role">
+              <h3>Roteiro, Narrativa &amp; Diálogos</h3>
+              <p>Samuel Ramos Costa</p>
+            </div>
+            <div class="credits-role">
+              <h3>Curadoria de Ciência &amp; Descobertas</h3>
+              <p>Equipe de Desenvolvimento <em>KABLES</em></p>
+            </div>
+          </section>
+
+          <section class="credits-section">
+            <h2>AGRADECIMENTOS ESPECIAIS</h2>
+            <div class="credits-thanks-highlight">
+              <h3>Inspirações das Amigas de Sofia</h3>
+              <p>
+                <strong>Maria Eduarda Guimarães de Almeida</strong> — pela presença, energia e inspiração que deram vida à amizade e ao espírito companheiro na história.
+              </p>
+              <p>
+                <strong>Laysla Rodrigues Neves</strong> — pela criatividade, alegria e marca real que ajudaram a moldar a jornada compartilhada ao lado de Sofia.
+              </p>
+            </div>
+            <div class="credits-role">
+              <h3>Referências Históricas &amp; Científicas</h3>
+              <p>
+                <strong>Caroline Herschel</strong> — astrônoma pioneira, cuja dedicação e olhar atento inspiraram o encanto por observar e compreender o céu.
+              </p>
+            </div>
+            <div class="credits-role credits-player-support">
+              <h3>A Quem Jogou</h3>
+              <p>
+                A você, que caminhou ao lado de Sofia até aqui: nunca duvide do valor das suas perguntas, do seu ritmo ou da sua capacidade de aprender algo novo. Mesmo os passos pequenos importam muito — continue olhando o mundo com carinho e curiosidade, porque sempre há algo bonito esperando para ser descoberto por você.
+              </p>
+            </div>
+          </section>
+          <section class="credits-section credits-closing">
+            <p>Com carinho, obrigado por fazer parte desta jornada.</p>
+            <h1 class="credits-end-title">FIM</h1>
+          </section>
+        </div>
+      </div>
+      <button id="fecharCreditos" type="button">${fromMenu ? "VOLTAR AO MENU" : "SAIR PARA O MENU"}</button>
+    `;
+    overlay.querySelector("#fecharCreditos").addEventListener("click", () => {
+      if (fromMenu) {
+        overlay.hidden = true;
+        overlay.innerHTML = "";
+      } else {
+        window.location.reload();
+      }
+    }, { once: true });
+  }
+
+  function hideEndingOverlay() {
+    const overlay = getElement("#endingOverlay");
+    if (!overlay) return;
+    overlay.hidden = true;
+    overlay.innerHTML = "";
+    overlay.classList.remove("overlay-about");
+    getElement("#botaoSobre")?.focus();
+  }
+
+  function renderMenuOverlay(content, extraClass = "") {
+    const overlay = getElement("#endingOverlay");
+    if (!overlay) return;
+    overlay.hidden = false;
+    overlay.className = extraClass ? extraClass : "";
+    overlay.innerHTML = content;
+
+    const closeButtons = overlay.querySelectorAll("[data-close-overlay]");
+    closeButtons.forEach((button) => {
+      button.addEventListener("click", () => hideEndingOverlay(), { once: true });
+    });
+  }
+
+  function showAboutOverlay() {
+    renderMenuOverlay(`
+      <section class="info-screen about-screen ending-animate" aria-label="Sobre o Projeto Lunetas">
+        <div class="menu-background-animation" aria-hidden="true">
+          <div class="sky-stars"></div>
+          <div class="shooting-star"></div>
+          <div class="shooting-star star-2"></div>
+          <div class="shooting-star star-3"></div>
+        </div>
+
+        <div class="info-shell">
+          <article class="about-card">
+            <div class="about-media">
+              <div class="about-media-frame">
+                <img src="assets/menu/title.png" alt="Logo de O Curioso Mundo de Sofia" class="about-main-image" />
+              </div>
+              <div class="about-media-note">
+                <img src="assets/menu/lunetas.png" alt="Logo do projeto lunetas" class="about-project-image" />
+                <div>
+                  <span class="about-chip">Projeto Lunetas</span>
+                  <p>Uma aventura educativa que convida meninas a explorar ciência, tecnologia e imaginação com curiosidade.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="about-copy">
+              <p class="about-eyebrow">SOBRE NÓS</p>
+              <h1>Projeto Lunetas</h1>
+              <h2>Empoderamento de meninas na ciência e tecnologia</h2>
+
+              <p>
+                O <strong>Projeto Lunetas</strong> incentiva meninas a descobrirem o universo da ciência de forma leve,
+                criativa e acolhedora. Em <strong>O Curioso Mundo de Sofia</strong>, transformamos conteúdos educativos em uma
+                jornada interativa cheia de amizade, descobertas e brincadeiras.
+              </p>
+
+              <p>
+                Ao longo da aventura, Sofia e suas amigas exploram temas como <strong>astronomia</strong>,
+                <strong>misturas</strong> e <strong>observação dos animais</strong>, mostrando que aprender pode ser divertido,
+                próximo do cotidiano e cheio de imaginação.
+              </p>
+
+              <div class="about-highlights">
+                <span>Ciência</span>
+                <span>Tecnologia</span>
+                <span>Criatividade</span>
+                <span>Aprendizagem ativa</span>
+              </div>
+
+              <p class="about-closing">
+                Nosso convite é simples: <strong>pergunte, experimente, explore e descubra</strong>. Cada etapa do jogo é um
+                passo para enxergar o conhecimento como algo acessível, encantador e possível para todas.
+              </p>
+
+              <div class="about-actions">
+                <button type="button" class="overlay-action-button" data-close-overlay>VOLTAR AO MENU</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    `, "overlay-about");
+  }
+
+  getElement("#botaoCreditos").addEventListener("click", () => showCreditsScreen(true));
+  getElement("#botaoSobre").addEventListener("click", showAboutOverlay);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && getElement("#endingOverlay")?.classList.contains("overlay-about")) hideEndingOverlay();
+  });
+
+  function setupCometCursor() {
+    const cursor = getElement("#cursorCometa");
+    const supportsMouse = window.matchMedia &&
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (!cursor || !supportsMouse) return;
+
+    document.body.classList.add("cursor-cometa");
+    window.addEventListener("pointermove", (event) => {
+      cursor.style.left = `${event.clientX}px`;
+      cursor.style.top = `${event.clientY}px`;
+      cursor.classList.add("visivel");
+    }, { passive: true });
+
+    document.addEventListener("mouseleave", () => {
+      cursor.classList.remove("visivel");
+    });
+    window.addEventListener("blur", () => {
+      cursor.classList.remove("visivel");
+    });
+  }
+
+  setupCometCursor();
 
   function releaseMobileDirections() {
     for (const key of Object.keys(mobileDirections)) mobileDirections[key] = false;
@@ -1541,7 +2121,10 @@
       parent: "game-host",
       width: VIEW_WIDTH * RENDER_SCALE,
       height: VIEW_HEIGHT * RENDER_SCALE,
-      backgroundColor: "#2D3A9F",
+      // Phaser transparente: o degradê do body continua por trás das áreas
+      // sem tiles, tanto no jogo principal quanto nos minigames.
+      transparent: true,
+      backgroundColor: "rgba(0,0,0,0)",
       pixelArt: true,
       antialias: false,
       roundPixels: true,
@@ -1572,6 +2155,7 @@
         await Promise.all([
           document.fonts.load('16px "Alagard"'),
           document.fonts.load('16px "Pixelify Sans"'),
+          document.fonts.load('16px "DM Sans"'),
           document.fonts.ready
         ]);
       } catch (_e) { }
@@ -1652,7 +2236,13 @@
 
   getElement("#botaoInteragir").addEventListener("pointerdown", (event) => {
     event.preventDefault();
-    window.ZooMainScene?.interact();
+    const scene = window.ZooMainScene;
+    if (!scene) return;
+    if (scene.dialogueOpen) {
+      if (scene.dialogueVisible) scene.closeDialogue();
+    } else if (!scene.minigameOpen && !scene.transitioning) {
+      scene.playInteractionAnimation();
+    }
   });
   getElement("#botaoInteragir").addEventListener("contextmenu", (event) => event.preventDefault());
 

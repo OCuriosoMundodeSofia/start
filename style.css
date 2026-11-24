@@ -946,3 +946,854 @@ body.em-minigame #controlesMobile,
 body.em-minigame #trocarModo { visibility: hidden !important; }
 
 body.em-minigame #game-host canvas { image-rendering: auto !important; }
+
+/* =========================================================
+   15. IDENTIDADE VISUAL ESPACIAL + HUD INTEGRADO
+   ========================================================= */
+
+/* Fundo discreto aplicado somente à página do jogo.
+   A tela inicial mantém integralmente seu céu estrelado original. */
+body {
+  position: relative;
+  isolation: isolate;
+  background-color: #ffffff;
+  /* A identidade rosa (#FFB7B2) está presente em baixa intensidade:
+     o contraste principal deve ficar com os personagens e cenários. */
+  background-image: linear-gradient(
+    135deg,
+    #ffffff 0%,
+    #ffffff 38%,
+    #fffafa 70%,
+    #ffe8e6 100%
+  );
+  background-attachment: fixed;
+}
+
+/* Sem estrelas, brilho animado ou planetas atrás do jogo:
+   o degradê não deve competir com a área jogável. */
+body::before,
+body::after {
+  content: none;
+  display: none;
+}
+
+#container-jogo {
+  isolation: isolate;
+  overflow: visible;
+  border: none;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+#game-host {
+  border: 4px solid #f4dfa1;
+  outline: 4px solid #43215f;
+  background: transparent;
+  box-shadow:
+    8px 8px 0 rgba(8, 7, 29, .42);
+}
+
+/* Nome do cenário e instruções passam a fazer parte da própria área do jogo. */
+#label-cenario {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  z-index: 18;
+  display: block;
+  width: auto;
+  max-width: min(70%, 520px);
+  padding: 3px 18px;
+  transform: translateX(-50%);
+  border: 12px solid transparent;
+  border-image: url("assets/menu/botao.png") 8 fill / 12px / 0 stretch;
+  color: #3B0050;
+  font-family: "Alagard", monospace;
+  font-size: clamp(12px, 1.8vw, 20px);
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+#label-instrucoes {
+  position: absolute;
+  top: 58px;
+  right: 10px;
+  z-index: 18;
+  display: block;
+  width: auto;
+  max-width: 34%;
+  padding: 3px 12px;
+  border: 10px solid transparent;
+  border-image: url("assets/menu/botao.png") 8 fill / 10px / 0 stretch;
+  color: #3B0050;
+  font-family: "Pixelify Sans", monospace;
+  font-size: clamp(9px, 1.1vw, 13px);
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: none;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+/* =========================================================
+   16. DIÁLOGOS MODAIS COM RETRATO DA SOFIA
+   ========================================================= */
+
+.dialogo-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: clamp(8px, 1.5vw, 16px);
+  /* Modal transparente: não escurece nem altera o cenário ou o fundo. */
+  background: transparent;
+  backdrop-filter: none;
+  pointer-events: auto;
+}
+
+.dialogo-overlay[hidden] {
+  display: none !important;
+}
+
+.dialogo-painel {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2vw, 22px);
+  width: 100%;
+  min-height: clamp(112px, 31%, 220px);
+  max-height: 48%;
+  padding: clamp(8px, 1.6vw, 16px);
+  border: 16px solid transparent;
+  border-image: url("assets/menu/botao.png") 8 fill / 16px / 0 stretch;
+  background-color: #f1dca6;
+  color: #3B0050;
+  box-shadow: 0 7px 0 rgba(15, 8, 38, .72);
+}
+
+.dialogo-retrato {
+  display: flex;
+  flex: 0 0 clamp(72px, 12vw, 132px);
+  align-items: center;
+  justify-content: center;
+  width: clamp(72px, 12vw, 132px);
+  height: clamp(82px, 17vw, 150px);
+  overflow: hidden;
+  border: 3px solid #4a2867;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, .28), rgba(142, 68, 173, .2)),
+    #d8c4e4;
+  box-shadow: 3px 3px 0 rgba(59, 0, 80, .3);
+}
+
+.dialogo-retrato img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  image-rendering: pixelated;
+}
+
+.dialogo-corpo {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: space-between;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+  padding: 3px 2px;
+}
+
+#dialogoTexto {
+  margin: 0;
+  max-height: 6.2em;
+  overflow-y: auto;
+  color: #3B0050;
+  font-family: "Pixelify Sans", monospace;
+  font-size: clamp(13px, 1.9vw, 21px);
+  line-height: 1.35;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  text-shadow: 1px 1px 0 rgba(255, 255, 255, .22);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+#dialogoContinuar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+  color: #613175;
+  font-family: "Pixelify Sans", monospace;
+  font-size: clamp(10px, 1.3vw, 14px);
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+
+#dialogoContinuar span {
+  display: inline-block;
+  animation: setaDialogo 1s steps(2, end) infinite;
+}
+
+@keyframes setaDialogo {
+  50% { opacity: .35; transform: translateX(3px); }
+}
+
+body.dialogo-aberto #controlesMobile .direcional {
+  pointer-events: none;
+  opacity: .3;
+}
+
+body.dialogo-aberto #controlesMobile .direcional button {
+  pointer-events: none !important;
+}
+
+/* =========================================================
+   17. CURSOR-COMETA
+   ========================================================= */
+
+#cursorCometa {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 20001;
+  width: 34px;
+  height: 34px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-6px, -6px);
+  transition: opacity .12s ease;
+  filter: drop-shadow(1px 2px 2px rgba(10, 7, 30, .55));
+}
+
+#cursorCometa.visivel {
+  opacity: 1;
+}
+
+body.cursor-cometa,
+body.cursor-cometa * {
+  cursor: none !important;
+}
+
+.cometa-cabeca {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 15px;
+  height: 15px;
+  background: #fff4c4;
+  clip-path: polygon(50% 0, 62% 34%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0 50%, 38% 34%);
+  box-shadow: 0 0 8px #ffe7a6;
+}
+
+.cometa-cauda {
+  position: absolute;
+  top: 8px;
+  left: -24px;
+  width: 29px;
+  height: 8px;
+  border-radius: 100%;
+  background: linear-gradient(90deg, transparent 0%, rgba(142, 68, 173, .15) 25%, #cf8be8 68%, #fff4c4 100%);
+  transform: rotate(-27deg);
+  transform-origin: right center;
+  animation: caudaCometa .55s ease-in-out infinite alternate;
+}
+
+.cometa-particula {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: #ffb7b2;
+  box-shadow: 0 0 5px rgba(255, 231, 166, .8);
+  transform: rotate(45deg);
+}
+
+.particula-1 {
+  top: 21px;
+  left: -13px;
+  animation: particulaCometa .7s steps(2, end) infinite alternate;
+}
+
+.particula-2 {
+  top: -7px;
+  left: -17px;
+  width: 3px;
+  height: 3px;
+  background: #fff4c4;
+  animation: particulaCometa .9s steps(2, end) .2s infinite alternate;
+}
+
+@keyframes caudaCometa {
+  from { opacity: .55; transform: rotate(-32deg) scaleX(.86); }
+  to { opacity: 1; transform: rotate(-22deg) scaleX(1.08); }
+}
+
+@keyframes particulaCometa {
+  from { opacity: .3; transform: translate(-1px, 1px) rotate(45deg); }
+  to { opacity: 1; transform: translate(2px, -2px) rotate(45deg); }
+}
+
+@media (max-width: 700px) {
+  .dialogo-overlay {
+    padding: 6px;
+  }
+
+  .dialogo-painel {
+    gap: 8px;
+    min-height: 104px;
+    max-height: 46%;
+    padding: 6px;
+    border-width: 12px;
+    border-image-width: 12px;
+  }
+
+  .dialogo-retrato {
+    flex-basis: clamp(58px, 12vw, 82px);
+    width: clamp(58px, 12vw, 82px);
+    height: clamp(68px, 15vw, 96px);
+    border-width: 2px;
+  }
+
+  #dialogoTexto {
+    font-size: clamp(11px, 1.8vw, 16px);
+    max-height: 6em;
+  }
+
+  #dialogoContinuar {
+    font-size: clamp(9px, 1.25vw, 12px);
+  }
+
+  #label-cenario {
+    top: 7px;
+    max-width: 66%;
+    padding: 2px 12px;
+    border-width: 9px;
+    border-image-width: 9px;
+    font-size: clamp(10px, 1.9vw, 15px);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  #cursorCometa {
+    display: none !important;
+  }
+}
+
+/* =========================================================
+   18. ALINHAMENTO E FUNDO UNIFICADO DO JOGO
+   ========================================================= */
+
+/* Não permitir que o painel principal retome o azul no modo celular. */
+#container-jogo,
+#container-jogo.modo-mobile {
+  background: transparent;
+}
+
+/* O bloco tinha display:block na regra landscape e o canvas ficava à esquerda.
+   A centralização vale para PC e celular em paisagem. */
+#interface-jogo {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+/* A proporção do jogo é 17:12: limitar altura e largura sem recorte. */
+#game-host,
+#container-jogo.modo-mobile #game-host {
+  position: relative !important;
+  flex: none !important;
+  width: auto !important;
+  height: min(var(--app-h, 100dvh), 70.588235vw) !important;
+  max-width: 100vw !important;
+  max-height: var(--app-h, 100dvh) !important;
+  margin: 0 auto !important;
+  aspect-ratio: 17 / 12 !important;
+  background: transparent;
+}
+
+/* O Phaser renderiza o mapa sobre o degradê; seu canvas não deve
+   recolocar uma cor sólida onde o cenário não alcança. */
+#game-host canvas {
+  background: transparent !important;
+}
+
+/* Os minijogos mantêm seu fundo tradicional atrás das molduras. */
+body.em-minigame #game-host,
+body.em-minigame #container-jogo.modo-mobile #game-host {
+  background: #2D3A9F;
+}
+
+/* =========================================================
+   19. DEGRADÊ CONTÍNUO SEM BORDAS OU MOLDURAS
+   ========================================================= */
+
+/* A tela inicial é uma section fixa com fundo próprio, preservada.
+   O fundo externo do jogo segue a paleta oficial, sem blocos opacos. */
+:root {
+  --fundo-lunetas: linear-gradient(90deg,
+    #8E44AD 0%,
+    #7a43aa 15%,
+    #5240a4 32%,
+    #2D3A9F 48%,
+    #2D3A9F 52%,
+    #5240a4 68%,
+    #7a43aa 85%,
+    #8E44AD 100%
+  );
+}
+
+body,
+body.em-minigame {
+  background-color: #2D3A9F;
+  background-image: var(--fundo-lunetas);
+  background-attachment: fixed;
+}
+
+/* Em telas horizontais, o contêiner é a camada de posicionamento da UI,
+   NÃO um segundo painel opaco. Isso evita os quadrados laterais vistos no print. */
+#container-jogo,
+#container-jogo.modo-mobile {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100vw;
+  width: 100dvw;
+  height: var(--app-h, 100dvh);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+#container-jogo.aguardando-inicio {
+  display: none;
+}
+
+/* Elimina o painel interno que ocupava as laterais da tela. */
+#container-jogo::before,
+#container-jogo::after {
+  content: none;
+  display: none;
+}
+
+#interface-jogo {
+  position: relative;
+  inset: auto;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+}
+
+/* O canvas do Phaser não forma moldura: as áreas transparentes
+   exibem diretamente o degradê da página, inclusive nas laterais. */
+#game-host,
+#container-jogo.modo-mobile #game-host {
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+  display: block;
+  flex: 0 0 auto !important;
+  width: min(calc(100dvw - 24px), calc((var(--app-h, 100dvh) - 24px) * 17 / 12)) !important;
+  height: auto !important;
+  max-width: calc(100dvw - 24px) !important;
+  max-height: calc(var(--app-h, 100dvh) - 24px) !important;
+  aspect-ratio: 17 / 12 !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  outline-offset: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  animation: none !important;
+  isolation: isolate;
+}
+
+/* O Phaser fornece os sprites, mas NÃO um retângulo azul sobre o degradê.
+   A câmera da cena principal também é transparente (script.js). */
+#game-host canvas,
+body.em-minigame #game-host canvas {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+body.em-minigame #game-host,
+body.em-minigame #container-jogo.modo-mobile #game-host {
+  background: transparent !important;
+}
+
+/* HUD permanece visível nas margens, mas sem criar painéis grandes vazios. */
+#painel-missoes {
+  background: rgba(45, 58, 159, .94);
+  border-color: #FFB7B2;
+  box-shadow: 3px 3px 0 rgba(59, 0, 80, .28);
+}
+
+#trocarModo {
+  box-shadow: 3px 3px 0 rgba(59, 0, 80, .25);
+}
+
+@media (max-width: 720px) {
+  #game-host,
+  #container-jogo.modo-mobile #game-host {
+    width: min(calc(100dvw - 12px), calc((var(--app-h, 100dvh) - 12px) * 17 / 12)) !important;
+    max-width: calc(100dvw - 12px) !important;
+    max-height: calc(var(--app-h, 100dvh) - 12px) !important;
+  }
+}
+
+/* =========================================================
+   21. CRÉDITOS MAIS LENTOS E TELA SOBRE O PROJETO LUNETAS
+   ========================================================= */
+#endingOverlay .credits-container {
+  background: #090d22;
+}
+#endingOverlay .credits-scroll {
+  /* Título visível desde a abertura, sem esperar sair de baixo da tela. */
+  top: 65%;
+  left: 50%;
+  width: min(82%, 720px);
+  animation: creditsRollSlow 65s linear forwards;
+}
+#endingOverlay .credits-end-title { margin-top: 60px; }
+@keyframes creditsRollSlow {
+  from { transform: translate(-50%, 0); }
+  to { transform: translate(-50%, calc(-100% - 100vh)); }
+}
+#endingOverlay #fecharCreditos {
+  display: block;
+  z-index: 10001;
+  bottom: clamp(12px, 3vh, 24px);
+  left: auto;
+  right: clamp(12px, 3vw, 28px);
+  transform: none;
+  padding: 12px 22px;
+  background: #8E44AD;
+}
+#endingOverlay #fecharCreditos:hover { background: #2D3A9F; }
+#sobreOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 4vw, 36px);
+  overflow-y: auto;
+  background: radial-gradient(ellipse at 70% 70%, #3c1e67, #1b1038 70%);
+}
+#sobreOverlay[hidden] { display: none !important; }
+.sobre-painel {
+  max-width: 660px;
+  width: min(100%, 660px);
+  max-height: 94vh;
+  overflow-y: auto;
+  padding: clamp(18px, 4vw, 40px);
+  border: 12px solid transparent;
+  border-image: url("assets/menu/botao.png") 8 fill / 12px / 0 stretch;
+  background: #f1dca6;
+  color: #3B0050;
+  text-align: center;
+}
+.sobre-painel h1 {
+  font-family: "Alagard", monospace;
+  font-size: clamp(18px, 3vw, 30px);
+  line-height: 1.2;
+  margin-bottom: 22px;
+}
+.sobre-painel p {
+  font-family: "DM Sans", sans-serif;
+  font-size: clamp(13px, 1.7vw, 17px);
+  line-height: 1.6;
+  margin: 0 0 16px;
+}
+#fecharSobre {
+  margin-top: 14px;
+  padding: 10px 20px;
+  background: #2D3A9F;
+  color: white;
+  border: 3px solid #3B0050;
+  font-family: "Pixelify Sans", monospace;
+  font-size: clamp(14px, 1.8vw, 19px);
+}
+#fecharSobre:hover { background: #8E44AD; }
+/* =========================================================
+   19. TELA SOBRE NÓS / PROJETO LUNETAS
+   ========================================================= */
+#endingOverlay.overlay-about {
+  padding: 0;
+  background: rgba(11, 6, 32, 0.88);
+}
+
+.info-screen {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+}
+
+.info-shell {
+  position: relative;
+  z-index: 2;
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(24px, 4vw, 52px);
+}
+
+.about-card {
+  width: min(1120px, calc(100% - 32px));
+  display: grid;
+  grid-template-columns: minmax(280px, 0.95fr) minmax(340px, 1.15fr);
+  gap: clamp(20px, 4vw, 42px);
+  padding: clamp(18px, 3vw, 32px);
+  background: rgba(203, 159, 221, 0.94);
+  border: 3px solid #f6d8ff;
+  box-shadow:
+    0 0 0 3px rgba(99, 46, 136, 0.9),
+    14px 14px 0 rgba(45, 18, 78, 0.28);
+}
+
+.about-media {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.about-media-frame {
+  min-height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(18px, 3vw, 28px);
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255,255,255,0.35), transparent 35%),
+    linear-gradient(180deg, rgba(142,68,173,0.85) 0%, rgba(45,58,159,0.9) 100%);
+  border: 3px solid rgba(255,255,255,0.72);
+  box-shadow: inset 0 0 0 3px rgba(59, 0, 80, 0.35);
+}
+
+.about-main-image {
+  width: min(100%, 430px);
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(5px 5px 0 rgba(11, 16, 38, 0.45));
+}
+
+.about-media-note {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 2px solid rgba(59, 0, 80, 0.28);
+}
+
+.about-project-image {
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  background: rgba(255,255,255,0.2);
+  border: 2px solid rgba(255,255,255,0.55);
+  padding: 6px;
+}
+
+.about-media-note p {
+  margin: 8px 0 0;
+  color: #31163f;
+  font-family: "DM Sans", sans-serif;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.about-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: #31163f;
+}
+
+.about-eyebrow {
+  margin-bottom: 8px;
+  color: #2D3A9F;
+  font-family: "Pixelify Sans", monospace;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+}
+
+.about-copy h1 {
+  font-family: "Alagard", monospace;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  color: #3B0050;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.about-copy h2 {
+  font-family: "Pixelify Sans", monospace;
+  font-size: clamp(1rem, 2vw, 1.35rem);
+  color: #2D3A9F;
+  margin-bottom: 22px;
+  line-height: 1.35;
+}
+
+.about-copy p {
+  font-family: "DM Sans", sans-serif;
+  font-size: clamp(1rem, 1.5vw, 1.12rem);
+  line-height: 1.72;
+  margin-bottom: 18px;
+}
+
+.about-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 2px 0 22px;
+}
+
+.about-highlights span,
+.about-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 2px solid rgba(45, 58, 159, 0.95);
+  background: rgba(255,255,255,0.78);
+  color: #2D3A9F;
+  font-family: "Pixelify Sans", monospace;
+  font-size: 0.92rem;
+}
+
+.about-closing {
+  margin-bottom: 22px;
+}
+
+.about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.overlay-action-button {
+  align-self: flex-start;
+  padding: .05em .95em;
+  border: 16px solid transparent;
+  border-radius: 0;
+  background: none;
+  border-image: url("assets/menu/botao.png") 8 fill / 16px / 0 stretch;
+  image-rendering: pixelated;
+  color: #613175;
+  font-family: "Pixelify Sans", monospace;
+  font-size: clamp(1rem, 2vw, 1.15rem);
+  font-weight: 900;
+  text-align: center;
+  cursor: pointer;
+}
+
+.overlay-action-button:hover {
+  transform: translate(3px, 3px);
+}
+
+@media (max-width: 900px) {
+  .about-card {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 18px;
+  }
+
+  .about-media-frame {
+    min-height: 220px;
+  }
+
+  .about-copy {
+    text-align: left;
+  }
+}
+
+@media (max-width: 560px) {
+  .about-card {
+    width: min(100%, calc(100% - 16px));
+    padding: 14px;
+    box-shadow: 0 0 0 3px rgba(99, 46, 136, 0.9);
+  }
+
+  .about-media-note {
+    grid-template-columns: 1fr;
+    text-align: center;
+    justify-items: center;
+  }
+
+  .about-actions {
+    justify-content: center;
+  }
+
+  .overlay-action-button {
+    width: 100%;
+  }
+}
+
+/* Diálogos: dimensões relativas ao espaço real do jogo. */
+#game-host { container-type: size; }
+#game-host .dialogo-overlay { padding: clamp(4px, 1.5cqh, 12px); background: transparent; }
+#game-host .dialogo-painel {
+  box-sizing: border-box; width: 100%; min-width: 0; min-height: 0;
+  height: auto; max-height: 64%;
+  display: grid; grid-template-columns: minmax(0, 22%) minmax(0, 1fr);
+  align-items: center; gap: clamp(4px, 2cqw, 16px);
+  padding: clamp(4px, 1.5cqh, 12px);
+  border-width: clamp(6px, 2.5cqh, 16px);
+  border-image-width: clamp(6px, 2.5cqh, 16px);
+  overflow: hidden;
+}
+#game-host .dialogo-retrato { width: 100%; height: clamp(38px, 25cqh, 140px); min-width: 0; }
+#game-host .dialogo-corpo { min-height: 0; min-width: 0; max-height: 46cqh; overflow: hidden; }
+#game-host #dialogoTexto { font-size: clamp(11px, 3.4cqh, 21px); line-height: 1.3; max-height: 34cqh; min-height: 0; overflow-y: auto; }
+#game-host #dialogoContinuar { flex: 0 0 auto; font-size: clamp(9px, 2.5cqh, 14px); margin-top: 4px; white-space: normal; }
+@media (max-height: 430px) and (orientation: landscape) {
+  #game-host .dialogo-painel { max-height: 72%; grid-template-columns: minmax(0, 18%) minmax(0, 1fr); }
+  #game-host .dialogo-retrato { height: 23cqh; }
+  #game-host #dialogoTexto { max-height: 40cqh; }
+}
+
+/* Hierarquia tipográfica global — conteúdo, orientações e títulos */
+body, #dialogoTexto, .dialogo-corpo, .credits-container, .credits-scroll p, .about-highlights span, .about-chip, #label-aviso, .loading-card p { font-family: "DM Sans", sans-serif; }
+button, #fecharCreditos, #fecharSobre, #dialogoContinuar, #label-instrucoes, .instrucoes-iniciais, .instrucoes-mobile, #painel-missoes p { font-family: "Pixelify Sans", monospace; }
+h1, h2, h3, #label-cenario, #painel-missoes span, .about-eyebrow, .about-copy h2, .loading-card strong { font-family: "Alagard", monospace; }
+#dialogoTexto { text-shadow: none; overflow-wrap: anywhere; }

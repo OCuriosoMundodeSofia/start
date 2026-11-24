@@ -140,7 +140,7 @@
                 Math.ceil(displayScale * (window.devicePixelRatio || 1))));
 
             const text = this.add.text(x, y, content, {
-                fontFamily: FONT_TEXT1,
+                fontFamily: FONT_TEXT2,
                 fontSize: "12px",
                 color: "#FFFFFF",
                 align: "center",
@@ -222,10 +222,10 @@
 
             // Usando FONT_TEXT2 (DM Sans) para as instruções longas
             this.keep(this.makeText(VIEW_WIDTH / 2, 195,
-                `Observe a imagem e escolha uma das duas opções na parte inferior da tela.\n\n` +
-                `HOMOGÊNEA: apresenta uma única fase.\n` +
-                `HETEROGÊNEA: apresenta duas ou mais fases.\n\n` +
-                `Após responder, leia a explicação. É necessário acertar todos os itens para avançar.`, {
+                `Olhe a imagem e toque em uma das opções lá embaixo.\n\n` +
+                `HOMOGÊNEA: parece ter só uma parte/camada.\n` +
+                `HETEROGÊNEA: dá pra ver duas ou mais partes/camadas.\n\n` +
+                `Depois de escolher, leia a dica. Para passar de fase, acerte tudo!`, {
                 fontFamily: FONT_TEXT2,
                 fontSize: "11px",
                 lineSpacing: 4,
@@ -251,7 +251,7 @@
             }));
 
             this.keep(this.makeText(VIEW_WIDTH / 2, 70,
-                `Acertos: ${this.score}   |   Erros: ${this.errors}`, { fontFamily: FONT_TEXT1, fontSize: "11px", color: "#FFB347" }));
+                `Acertos: ${this.score}   |   Erros: ${this.errors}`, { fontFamily: FONT_TEXT2, fontSize: "11px", color: "#FFB347" }));
 
             // Card e imagem ampliados na tela de seleção
             this.keep(this.add.rectangle(VIEW_WIDTH / 2, 174, 230, 174, 0x24316F, 0.9)
@@ -310,7 +310,7 @@
 
             this.keep(this.makeText(VIEW_WIDTH / 2, 74,
                 correct ? "VOCÊ ACERTOU! +1 PONTO" : "RESPOSTA INCORRETA", {
-                fontFamily: FONT_TITLE, fontSize: "12px",
+                fontFamily: FONT_TEXT2, fontSize: "12px",
                 color: correct ? "#8DFFB2" : "#FFAAAA"
             }));
 
@@ -363,7 +363,7 @@
 
             this.keep(this.makeText(VIEW_WIDTH / 2, 135,
                 `Pontuação: ${this.score}/${QUESTIONS.length}`, {
-                fontFamily: FONT_TITLE, fontSize: "16px", color: "#FFFFFF"
+                fontFamily: FONT_TEXT2, fontSize: "16px", color: "#FFFFFF"
             }));
 
             // Usando FONT_TEXT2 (DM Sans) para a mensagem descritiva do resultado

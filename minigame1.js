@@ -176,9 +176,9 @@
                 wordWrap: { width: 240 }
             }).setOrigin(0.5);
 
-            // Usando FONT_TEXT1 para o contador de peças
+            // DM Sans para o contador de peças
             this.progressText = this.makeText(BOARD_X + BOARD_W / 2, BOARD_Y + BOARD_H + 36, "", {
-                fontFamily: FONT_TEXT1,
+                fontFamily: FONT_TEXT2,
                 fontSize: "13px",
                 color: "#FFFFFF"
             }).setOrigin(0.5);
