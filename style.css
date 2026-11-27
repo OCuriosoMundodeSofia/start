@@ -89,7 +89,7 @@ button:focus-visible {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background-color: #0b1026; 
+  background-color: #000000; 
 }
 
 .menu-background-animation {
@@ -294,11 +294,19 @@ button:focus-visible {
   box-shadow: 1px 1px 0 var(--cor-contorno);
 }
 
-.menu-right-actions .instrucoes-iniciais {
+.menu-right-actions {
   margin-top: 10px;
   font-size: clamp(.65rem, 1.4vw, .78rem);
   line-height: 1.5;
   color: #ddd;
+  text-align: center;
+}
+
+.instrucoes-iniciais, .instrucoes-mobile {
+  margin-top: 10px;
+  font-size: clamp(.65rem, 1.4vw, .78rem);
+  line-height: 1.5;
+  color: #310c53;
   text-align: center;
 }
 
@@ -349,7 +357,7 @@ button:focus-visible {
   width: min(90vw, 840px);
   height: min(85vh, 540px);
   padding: 24px;
-  background: rgba(45, 58, 159, 0.25);
+  background: rgba(29, 38, 107, 0.25);
   border: 3px dashed rgba(255, 255, 255, 0.2);
 }
 
@@ -651,7 +659,7 @@ button:focus-visible {
 .credits-scroll {
   position: absolute;
   width: 80%;
-  animation: scrollUp 25s linear forwards;
+  animation: scrollUp 27s linear forwards;
 }
 
 .credits-scroll h1 {
@@ -1332,7 +1340,7 @@ body.cursor-cometa * {
 /* Os minijogos mantêm seu fundo tradicional atrás das molduras. */
 body.em-minigame #game-host,
 body.em-minigame #container-jogo.modo-mobile #game-host {
-  background: #2D3A9F;
+  background: #151c4d;
 }
 
 /* =========================================================
@@ -1343,20 +1351,20 @@ body.em-minigame #container-jogo.modo-mobile #game-host {
    O fundo externo do jogo segue a paleta oficial, sem blocos opacos. */
 :root {
   --fundo-lunetas: linear-gradient(90deg,
-    #8E44AD 0%,
-    #7a43aa 15%,
-    #5240a4 32%,
-    #2D3A9F 48%,
-    #2D3A9F 52%,
-    #5240a4 68%,
-    #7a43aa 85%,
-    #8E44AD 100%
+    #572869 0%,
+    #542f75 15%,
+    #352969  32%,
+    #1e286b 48%,
+    #1e286b 52%,
+    #352969 68%,
+    #542f75 85%,
+    #572869 100%
   );
 }
 
 body,
 body.em-minigame {
-  background-color: #2D3A9F;
+  background-color: #1e286b ;
   background-image: var(--fundo-lunetas);
   background-attachment: fixed;
 }
@@ -1479,10 +1487,9 @@ body.em-minigame #container-jogo.modo-mobile #game-host {
    21. CRÉDITOS MAIS LENTOS E TELA SOBRE O PROJETO LUNETAS
    ========================================================= */
 #endingOverlay .credits-container {
-  background: #090d22;
+  background: #000000;
 }
 #endingOverlay .credits-scroll {
-  /* Título visível desde a abertura, sem esperar sair de baixo da tela. */
   top: 65%;
   left: 50%;
   width: min(82%, 720px);
@@ -1503,7 +1510,7 @@ body.em-minigame #container-jogo.modo-mobile #game-host {
   padding: 12px 22px;
   background: #8E44AD;
 }
-#endingOverlay #fecharCreditos:hover { background: #2D3A9F; }
+#endingOverlay #fecharCreditos:hover { background: #171d52; }
 #sobreOverlay {
   position: fixed;
   inset: 0;
@@ -1513,7 +1520,7 @@ body.em-minigame #container-jogo.modo-mobile #game-host {
   justify-content: center;
   padding: clamp(16px, 4vw, 36px);
   overflow-y: auto;
-  background: radial-gradient(ellipse at 70% 70%, #3c1e67, #1b1038 70%);
+  background: radial-gradient(ellipse at 70% 70%, #1d0e31, #140b29 70%);
 }
 #sobreOverlay[hidden] { display: none !important; }
 .sobre-painel {
@@ -1797,3 +1804,13 @@ body, #dialogoTexto, .dialogo-corpo, .credits-container, .credits-scroll p, .abo
 button, #fecharCreditos, #fecharSobre, #dialogoContinuar, #label-instrucoes, .instrucoes-iniciais, .instrucoes-mobile, #painel-missoes p { font-family: "Pixelify Sans", monospace; }
 h1, h2, h3, #label-cenario, #painel-missoes span, .about-eyebrow, .about-copy h2, .loading-card strong { font-family: "Alagard", monospace; }
 #dialogoTexto { text-shadow: none; overflow-wrap: anywhere; }
+
+/* GIF de fundo do menu; estrelas CSS permanecem como fallback. */
+#menuBackgroundAnimation { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; z-index:1; pointer-events:none; }
+#telaInicial.imagem-menu-ativa > .menu-background-animation { visibility:hidden; }
+#controlesMobile, #controlesMobile * { -webkit-user-select:none !important; user-select:none !important; -webkit-touch-callout:none !important; touch-action:none; -webkit-tap-highlight-color:transparent; }
+#introVideo, #friendsVideo, #finalVideo { pointer-events:none; -webkit-user-select:none; user-select:none; }
+#introVideo::-webkit-media-controls, #friendsVideo::-webkit-media-controls, #finalVideo::-webkit-media-controls { display:none !important; }
+
+#menuBackgroundAnimation { visibility:hidden; -webkit-touch-callout:none; user-select:none; -webkit-user-select:none; }
+#telaInicial.imagem-menu-ativa #menuBackgroundAnimation { visibility:visible; }

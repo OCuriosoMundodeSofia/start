@@ -1,594 +1,125 @@
-class C1 extends Phaser.Scene {
-
-    constructor() {
-        super({ key: 'Menu' });
-    }
-
-    preload() {
-        this.load.image('botao', 'assets/botao.png');
-    }
-
-    create() {
-
-        const largura = this.scale.width;
-        const altura = this.scale.height;
-
-        this.add.text(largura / 2, 200, 'Descobrindo os Animais', {
-            fontFamily: 'Alagard',
-            fontSize: '80px',
-            color: '#FF8C00'
-        }).setOrigin(0.5);
-
-        this.botao = this.add.image(largura / 2, 700, 'botao');
-
-        const escala = Math.min(
-            300 / this.botao.width,
-            300 / this.botao.height
-        );
-
-        this.botao.setScale(escala);
-        this.botao.setInteractive({ useHandCursor: true });
-
-        this.textoBotao = this.add.text(largura / 2, 700, 'Começar', {
-            fontFamily: 'Pixelify Sans',
-            fontSize: '50px',
-            color: '#FFFFFF'
-        }).setOrigin(0.5);
-
-        // Animação ao passar o mouse
-        this.botao.on('pointerover', () => {
-
-            this.tweens.add({
-                targets: this.botao,
-                scale: escala * 1.15,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-            this.tweens.add({
-                targets: this.textoBotao,
-                scale: 1.15,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-        });
-
-        // Animação ao retirar o mouse
-        this.botao.on('pointerout', () => {
-
-            this.tweens.add({
-                targets: this.botao,
-                scale: escala,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-            this.tweens.add({
-                targets: this.textoBotao,
-                scale: 1,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-        });
-
-        // Ir para a tela de explicação
-        this.botao.on('pointerdown', () => {
-            this.scene.start('explicacao');
-        });
-
-    }
-}
-
-class C2 extends Phaser.Scene {
-
-    constructor() {
-        super({ key: 'explicacao' });
-    }
-
-    preload() {
-        this.load.image('botao', 'assets/botao.png');
-    }
-
-    create() {
-
-        const largura = this.scale.width;
-        const altura = this.scale.height;
-
-        this.add.text(largura / 2, 200, 'Como jogar?', {
-            fontFamily: 'Alagard',
-            fontSize: '80px',
-            color: '#FF8C00'
-        }).setOrigin(0.5);
-
-        this.add.text(largura / 2, 400,
-            'Descubra os animais através das pistas e\n' +
-            'identifique a qual grupo de vertebrados\n' +
-            'eles pertencem.',
-            {
-                fontFamily: 'Alagard',
-                fontSize: '40px',
-                color: '#FFFFFF',
-                align: 'center',
-                lineSpacing: 15
-            }
-        ).setOrigin(0.5);
-
-        this.botao = this.add.image(largura / 2, 700, 'botao');
-
-        const escala = Math.min(
-            300 / this.botao.width,
-            300 / this.botao.height
-        );
-
-        this.botao.setScale(escala);
-        this.botao.setInteractive({ useHandCursor: true });
-
-        this.textoBotao = this.add.text(largura / 2, 700, 'Começar', {
-            fontFamily: 'Pixelify Sans',
-            fontSize: '50px',
-            color: '#FFFFFF'
-        }).setOrigin(0.5);
-
-        // Animação ao passar o mouse
-        this.botao.on('pointerover', () => {
-
-            this.tweens.add({
-                targets: this.botao,
-                scale: escala * 1.15,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-            this.tweens.add({
-                targets: this.textoBotao,
-                scale: 1.15,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-        });
-
-        // Animação ao retirar o mouse
-        this.botao.on('pointerout', () => {
-
-            this.tweens.add({
-                targets: this.botao,
-                scale: escala,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-            this.tweens.add({
-                targets: this.textoBotao,
-                scale: 1,
-                duration: 200,
-                ease: 'Back.Out'
-            });
-
-        });
-
-        // Iniciar o minigame
-        this.botao.on('pointerdown', () => {
-            this.scene.start('desafio');
-        });
-
-    }
-}
-
-class C3 extends Phaser.Scene {
-
-    constructor() {
-        super({ key: 'desafio' });
-    }
-
-    preload() {
-
-        this.load.image('botao', 'assets/botao.png');
-
-        // Imagens dos animais
-        // Os nomes internos ficam sem acentos
-        this.load.image('girafa', 'assets/girafa.jpg');
-        this.load.image('leao', 'assets/leão.jpg');
-        this.load.image('jacare', 'assets/jacaré.jpg');
-        this.load.image('papagaio', 'assets/papagaio.jpg');
-
-    }
-
-    create() {
-
-        const largura = this.scale.width;
-
-        // Lista de animais
-        this.perguntas = [
-
-            {
-                nome: 'Girafa',
-
-                pistas: 'Sou um mamífero.\nTenho um pescoço muito comprido.\nMeu corpo possui manchas e quatro patas.',
-
-                opcoes: ['Girafa', 'Leão', 'Jacaré', 'Papagaio'],
-
-                resposta: 'Girafa',
-
-                grupo: 'Mamíferos',
-
-                explicacao: 'A girafa é um mamífero.\nEla possui pelos, respira pelos pulmões\ne alimenta seus filhotes com leite.'
-            },
-
-            {
-                nome: 'Jacaré',
-
-                pistas: 'Tenho escamas.\nVivo próximo à água.\nSou um réptil e gosto de tomar sol.',
-
-                opcoes: ['Papagaio', 'Girafa', 'Jacaré', 'Leão'],
-
-                resposta: 'Jacaré',
-
-                grupo: 'Répteis',
-
-                explicacao: 'O jacaré é um réptil.\nPossui escamas, respira pelos pulmões\ne é um animal ectotérmico.'
-            },
-
-            {
-                nome: 'Papagaio',
-
-                pistas: 'Tenho penas e um bico.\nConsigo voar.\nSou um animal que põe ovos.',
-
-                opcoes: ['Leão', 'Papagaio', 'Jacaré', 'Girafa'],
-
-                resposta: 'Papagaio',
-
-                grupo: 'Aves',
-
-                explicacao: 'O papagaio é uma ave.\nPossui penas, bico, asas e se reproduz\npor meio de ovos.'
-            },
-
-            {
-                nome: 'Leão',
-
-                pistas: 'Sou um mamífero.\nTenho uma juba.\nSou conhecido como o rei da selva.',
-
-                opcoes: ['Jacaré', 'Girafa', 'Leão', 'Papagaio'],
-
-                resposta: 'Leão',
-
-                grupo: 'Mamíferos',
-
-                explicacao: 'O leão é um mamífero.\nPossui pelos, respira pelos pulmões\ne seus filhotes mamam quando pequenos.'
-            }
-
-        ];
-
-        // Começo
-        this.i = 0;
-
-        // Título
-        this.titulo = this.add.text(largura / 2, 100, 'Descubra o animal!', {
-            fontFamily: 'Alagard',
-            fontSize: '70px',
-            color: '#FF8C00'
-        }).setOrigin(0.5);
-
-        // Painel das pistas
-        this.painel = this.add.rectangle(
-            largura / 2, 350, 900, 300, 0x24316F, 1
-        );
-
-        this.painel.setStrokeStyle(3, 0xFF8C00);
-
-        // Texto das pistas
-        this.textoPistas = this.add.text(largura / 2, 350, '', {
-            fontFamily: 'Alagard',
-            fontSize: '35px',
-            color: '#FFFFFF',
-            align: 'center',
-            lineSpacing: 15
-        }).setOrigin(0.5);
-
-        // Texto do resultado
-        this.resultado = this.add.text(largura / 2, 800, '', {
-            fontFamily: 'Alagard',
-            fontSize: '35px',
-            color: '#FFFFFF',
-            align: 'center'
-        }).setOrigin(0.5);
-
-        // posição das imagens
-        this.animais = [];
-
-        this.posicoes = [
-            [350, 575],
-            [850, 575],
-            [350, 745],
-            [850, 745]
-        ];
-
-        // Cria os animais e seus nomes
-        for (let j = 0; j < 4; j++) {
-
-            this.animais[j] = this.add.image(
-                this.posicoes[j][0],
-                this.posicoes[j][1],
-                'girafa'
-            );
-
-            // Padroniza as imagens sem distorcer
-            let escala = Math.min(
-                180 / this.animais[j].width,
-                130 / this.animais[j].height
-            );
-
-            this.animais[j].setScale(escala);
-
-            this.animais[j].setInteractive({
-                useHandCursor: true
-            });
-
-            // Nome do animal
-            this.animais[j].nome = this.add.text(
-                this.posicoes[j][0],
-                this.posicoes[j][1] + 80,
-                '',
-                {
-                    fontFamily: 'Alagard',
-                    fontSize: '35px',
-                    color: '#FFFFFF'
-                }
-            ).setOrigin(0.5);
-
+(() => {
+    "use strict";
+    const W = 544, H = 384, C = { blue: 0x2D3A9F, purple: 0x8E44AD, pink: 0xFFB7B2, white: 0xFFFFFF, panel: 0x24316F };
+    const BUTTON = "animals_button_9slice";
+    const QUESTIONS = [
+        {
+            nome: 'Girafa',
+            pistas: 'Sou um mamífero.\nSou herbívoro.\nHabito savanas e florestas abertas.',
+            opcoes: ['Girafa', 'Leão', 'Jacaré', 'Papagaio'],
+            resposta: 'Girafa',
+            grupo: 'Mamíferos',
+            explicacao: 'A girafa é um mamífero, pois possui pelos e alimenta seus filhotes com leite. É herbívora, alimentando-se principalmente de folhas, e vive em savanas e florestas abertas.'
+        },
+        {
+            nome: 'Jacaré',
+            pistas: 'Sou um réptil.\nSou carnívoro.\nHabito rios, lagos e regiões pantanosas.',
+            opcoes: ['Papagaio', 'Girafa', 'Jacaré', 'Leão'],
+            resposta: 'Jacaré',
+            grupo: 'Répteis',
+            explicacao: 'O jacaré é um réptil que possui a pele coberta por escamas. É carnívoro, alimentando-se de peixes e outros animais, e vive principalmente próximo à água.'
+        },
+        {
+            nome: 'Papagaio',
+            pistas: 'Sou uma ave.\nAlimento-me principalmente de frutos e sementes.\nHabito florestas e regiões arborizadas.',
+            opcoes: ['Leão', 'Papagaio', 'Jacaré', 'Girafa'],
+            resposta: 'Papagaio',
+            grupo: 'Aves',
+            explicacao: 'O papagaio pertence ao grupo das aves, pois possui penas, bico e asas. Alimenta-se principalmente de frutos e sementes, encontrados nas florestas onde vive.'
+        },
+        {
+            nome: 'Leão',
+            pistas: 'Sou um mamífero.\nSou carnívoro.\nHabito savanas e campos abertos.',
+            opcoes: ['Jacaré', 'Girafa', 'Leão', 'Papagaio'],
+            resposta: 'Leão',
+            grupo: 'Mamíferos',
+            explicacao: 'Assim como a girafa, o leão é um mamífero. Entretanto, é carnívoro e se alimenta de outros animais. Vive principalmente em savanas e campos abertos, onde encontra suas presas.'
         }
-
-        // Botão para continuar
-        this.botao = this.add.image(largura / 2, 800, 'botao');
-
-        const escala = Math.min(
-            300 / this.botao.width,
-            300 / this.botao.height
-        );
-
-        this.botao.setScale(escala);
-        this.botao.setVisible(false);
-        this.botao.setInteractive({ useHandCursor: true });
-
-        this.textoBotao = this.add.text(
-            largura / 2, 800, 'Próximo animal',
-            {
-                fontFamily: 'Pixelify Sans',
-                fontSize: '40px',
-                color: '#FFFFFF'
-            }
-        ).setOrigin(0.5);
-
-        this.textoBotao.setVisible(false);
-
-        // Clique para ir para o próximo animal
-        this.botao.on('pointerdown', () => {
-
-            this.i++;
-
-            if (this.i < this.perguntas.length) {
-
-                this.mostrarPergunta();
-
-            } else {
-
-                // tela de resultados
-                this.scene.start('final');
-
-            }
-
-        });
-
-        // Mostrar a primeira pergunta
-        this.mostrarPergunta();
-
-    }
-
-
-    mostrarPergunta() {
-
-        // Pega os dados do animal atual
-        let pergunta = this.perguntas[this.i];
-
-        // Mostra as pistas
-        this.textoPistas.setText(pergunta.pistas);
-
-        // Esconde a mensagem anterior
-        this.resultado.setText('');
-
-        // Esconde o botão
-        this.botao.setVisible(false);
-        this.textoBotao.setVisible(false);
-
-        // Atualiza os quatro animais
-        for (let j = 0; j < 4; j++) {
-
-            this.animais[j].setVisible(true);
-            this.animais[j].nome.setVisible(true);
-
-            // Identifica a imagem correspondente
-            let imagem = pergunta.opcoes[j].toLowerCase();
-
-            // Corrige os nomes com acento
-            if (imagem == 'jacaré') {
-                imagem = 'jacare';
-            }
-
-            if (imagem == 'leão') {
-                imagem = 'leao';
-            }
-
-            // Atualiza a imagem
-            this.animais[j].setTexture(imagem);
-
-            // Redimensiona mantendo a proporção
-            let escala = Math.min(
-                180 / this.animais[j].width,
-                130 / this.animais[j].height
-            );
-
-            this.animais[j].setScale(escala);
-
-            // Atualiza o nome do animal
-            this.animais[j].nome.setText(
-                pergunta.opcoes[j]
-            );
-
-            //animais visíveis e clicáveis
-            this.animais[j].setVisible(true);
-
-            this.animais[j].setInteractive({
-                useHandCursor: true
-            });
-
-            // Remove o clique anterior
-            this.animais[j].removeAllListeners('pointerdown');
-
-            // Clique no animal
-            this.animais[j].on('pointerdown', () => {
-
-                if (this.animais[j].nome.text == pergunta.resposta) {
-
-                    this.resultado.setPosition(this.scale.width / 2, 600);
-
-                    this.resultado.setText(
-                        'Você acertou!\n\n' + pergunta.explicacao
-                    );
-
-                    this.resultado.setColor('#00FF00');
-
-                    this.botao.setVisible(true);
-                    this.textoBotao.setVisible(true);
-
-                    for (let k = 0; k < 4; k++) {
-
-                        this.animais[k].setVisible(false);
-
-                        this.animais[k].nome.setVisible(false);
-
-                    }
-
-                } else {
-
-                    this.resultado.setPosition(this.scale.width / 2, 860);
-
-                    this.resultado.setText('Resposta incorreta! Tente novamente.');
-
-                    this.resultado.setColor('#FF0000');
-
-                }
-
-            });
-
+    ];
+    const ASSETS = { Girafa: ["animals_girafa", "assets/sprites/animals/girafa.jpg"], "Leão": ["animals_leao", "assets/sprites/animals/leao.jpg"], "Jacaré": ["animals_jacare", "assets/sprites/animals/jacare.jpg"], Papagaio: ["animals_papagaio", "assets/sprites/animals/papagaio.jpg"] };
+    class AnimalsScene extends Phaser.Scene {
+        constructor() { super({ key: "Animals_Menu" }); }
+        init() { this.index = 0; this.closing = false; this.answered = false; this.items = []; }
+        preload() {
+            if (!this.textures.exists(BUTTON)) this.load.image(BUTTON, "assets/sprites/puzzle/botao.png");
+            for (const [key, path] of Object.values(ASSETS)) if (!this.textures.exists(key)) this.load.image(key, path);
         }
-
-    }
-
-}
-
-class C4 extends Phaser.Scene {
-
-    constructor() {
-        super({ key: 'final' });
-    }
-
-    preload() {
-        this.load.image('botao', 'assets/botao.png');
-    }
-
-    create() {
-
-        const largura = this.scale.width;
-        const altura = this.scale.height;
-
-        // Título
-        this.add.text(largura / 2, 200, 'Parabéns!', {
-            fontFamily: 'Alagard',
-            fontSize: '80px',
-            color: '#FF8C00'
-        }).setOrigin(0.5);
-
-        // Mensagem final
-        this.add.text(largura / 2, 400,
-            'Você concluiu o desafio!\n\nAgora você conhece um pouco mais\nsobre os animais vertebrados.',
-            {
-                fontFamily: 'Pixelify Sans',
-                fontSize: '40px',
-                color: '#FFFFFF',
-                align: 'center',
-                lineSpacing: 15
-            }
-        ).setOrigin(0.5);
-
-        // Botão voltar ao menu
-        this.botao = this.add.image(largura / 2, 700, 'botao');
-
-        let escala = Math.min(
-            300 / this.botao.width,
-            300 / this.botao.height
-        );
-
-        this.botao.setScale(escala);
-
-        this.botao.setInteractive({ useHandCursor: true });
-
-        this.textoBotao = this.add.text(
-            largura / 2,
-            700,
-            'Voltar ao menu',
-            {
-                fontFamily: 'Pixelify Sans',
-                fontSize: '40px',
-                color: '#FFFFFF'
-            }
-        ).setOrigin(0.5);
-
-        // Efeito ao passar o mouse
-        this.botao.on('pointerover', () => {
-            this.tweens.add({
-                targets: [this.botao, this.textoBotao],
-                scale: escala * 1.1,
-                duration: 150
+        create() {
+            this.cameras.main.setZoom(window.ZOO_RENDER_SCALE || 1).centerOn(W / 2, H / 2);
+            this.add.rectangle(W / 2, H / 2, W - 28, H - 28, C.blue).setStrokeStyle(4, C.white);
+            this.add.rectangle(W / 2, H / 2, W - 44, H - 44, C.purple, .65).setStrokeStyle(2, C.pink);
+            this.button(45, 45, "X", 34, 34, () => this.close(false), true).setDepth(100);
+            this.keys = this.input.keyboard?.addKeys({ esc: Phaser.Input.Keyboard.KeyCodes.ESC });
+            this.showMenu();
+        }
+        update() { if (this.keys && Phaser.Input.Keyboard.JustDown(this.keys.esc)) this.close(false); }
+        keep(obj) { this.items.push(obj); return obj; }
+        clear() { for (const obj of this.items) obj.destroy(); this.items = []; }
+        text(x, y, value, size = 12, font = "DM Sans", color = "#FFFFFF", width = 420, permanent = false) {
+            const resolution = Math.min(4, Math.max(2, Math.ceil(this.scale.displaySize.width / W * (window.devicePixelRatio || 1))));
+            const t = this.add.text(x, y, value, { fontFamily: font, fontSize: `${size}px`, color, align: "center", wordWrap: { width }, lineSpacing: 3 }).setOrigin(.5).setResolution(resolution);
+            t.texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
+            return permanent ? t : this.keep(t);
+        }
+        title(value) { return this.text(W / 2, 49, value, 16, "Alagard", "#FFFFFF", 390); }
+        panel(x, y, w, h) { return this.keep(this.add.rectangle(x, y, w, h, C.panel, .94).setStrokeStyle(2, C.pink)); }
+        button(x, y, label, w, h, action, permanent = false) {
+            const bg = this.textures.exists(BUTTON) ? this.add.nineslice(0, 0, BUTTON, undefined, w, h, 9, 9, 9, 9) : this.add.rectangle(0, 0, w, h, 0xE4C8EF).setStrokeStyle(2, C.white);
+            const t = this.text(0, 0, label, 14, "Pixelify Sans", "#3B0050", w - 12, true);
+            const btn = this.add.container(x, y, [bg, t]).setSize(w, h).setInteractive({ useHandCursor: true });
+            btn.on("pointerdown", action);
+            return permanent ? btn : this.keep(btn);
+        }
+        showMenu() {
+            this.clear(); this.title("DESCOBRINDO OS ANIMAIS");
+            this.panel(272, 174, 430, 180);
+            this.text(272, 130, "Uma aventura pela biologia", 16, "Alagard", "#FFB347");
+            this.text(272, 186, "Explore as características dos animais e descubra os grupos de vertebrados.", 13, "DM Sans", "#FFFFFF", 350);
+            this.button(272, 319, "COMEÇAR", 150, 42, () => this.showInstructions());
+        }
+        showInstructions() {
+            this.clear(); this.title("COMO JOGAR"); this.panel(272, 176, 430, 190);
+            this.text(272, 176, "Descubra os animais através das pistas disponíveis sobre o grupo de vertebrados que eles pertencem, seus hábitos alimentares e seus habitats.\n\nEscolha o animal correto. Se errar, tente novamente.", 13, "DM Sans", "#FFFFFF", 380);
+            this.button(272, 319, "COMEÇAR", 150, 42, () => this.showQuestion());
+        }
+        showQuestion() {
+            this.clear(); this.answered = false; const q = QUESTIONS[this.index];
+            this.title(`DESCUBRA O ANIMAL  ${this.index + 1}/${QUESTIONS.length}`);
+            this.panel(272, 115, 430, 88);
+            this.text(272, 115, q.pistas, 12, "DM Sans", "#FFFFFF", 400);
+            const status = this.text(272, 343, "Escolha o animal correspondente às pistas.", 11, "Pixelify Sans", "#FFE7B5");
+            q.opcoes.forEach((name, j) => {
+                const x = j % 2 === 0 ? 160 : 384, y = j < 2 ? 202 : 285;
+                const card = this.panel(x, y, 205, 76).setInteractive({ useHandCursor: true });
+                const [key] = ASSETS[name];
+                if (this.textures.exists(key)) {
+                    const pic = this.keep(this.add.image(x, y - 10, key));
+                    pic.setScale(Math.min(110 / pic.width, 48 / pic.height));
+                    if (pic.texture) pic.texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
+                }
+                this.text(x, y + 25, name, 12, "DM Sans", "#FFFFFF", 180);
+                card.on("pointerdown", () => {
+                    if (this.answered) return;
+                    if (name !== q.resposta) { status.setText("Resposta incorreta! Tente novamente.").setColor("#FFB7B2"); return; }
+                    this.answered = true; this.showFeedback(q);
+                });
             });
-        });
-
-        this.botao.on('pointerout', () => {
-            this.tweens.add({
-                targets: [this.botao, this.textoBotao],
-                scale: escala,
-                duration: 150
-            });
-        });
-
-        // Voltar ao menu
-        this.botao.on('pointerdown', () => {
-            this.scene.start('Menu');
-        });
-
+        }
+        showFeedback(q) {
+            this.clear(); this.title("VOCÊ ACERTOU!"); this.panel(272, 179, 430, 210);
+            const [key] = ASSETS[q.nome];
+            if (this.textures.exists(key)) { const pic = this.keep(this.add.image(272, 126, key)); pic.setScale(Math.min(140 / pic.width, 76 / pic.height)); pic.texture.setFilter(Phaser.Textures.FilterMode.LINEAR); }
+            this.text(272, 182, `${q.nome} - ${q.grupo}`, 14, "Alagard", "#FFB347");
+            this.text(272, 230, q.explicacao, 12, "DM Sans", "#FFFFFF", 390);
+            this.button(272, 326, "PRÓXIMO", 160, 42, () => { if (!this.answered) return; this.answered = false; this.index++; if (this.index < QUESTIONS.length) this.showQuestion(); else this.showFinal(); });
+        }
+        showFinal() {
+            this.clear(); this.title("PARABÉNS!"); this.panel(272, 178, 430, 180);
+            this.text(272, 178, "Você concluiu o desafio!\n\nAgora você conhece um pouco mais sobre os animais vertebrados.", 15, "DM Sans", "#FFFFFF", 380);
+            this.button(272, 319, "CONTINUAR", 160, 42, () => this.close(true));
+        }
+        close(completed) { if (this.closing) return; this.closing = true; this.game.events.emit("minigame:closed", "animals", completed); this.scene.stop(); this.scene.resume("MainScene"); }
     }
-}
-
-
-var config = {
-
-    type: Phaser.AUTO,
-
-    width: 1200,
-    height: 900,
-
-    parent: 'game-container',
-
-    backgroundColor: '#2D3A8F',
-
-    scale: {
-        mode: Phaser.Scale.NONE,
-        autoCenter: Phaser.Scale.CENTER_BOTH
-    },
-
-    scene: [C1, C2, C3, C4]
-
-};
-
-var game = new Phaser.Game(config);
+    window.MINIGAME_SCENES = window.MINIGAME_SCENES || [];
+    if (!window.MINIGAME_SCENES.some(item => item.id === "animals")) window.MINIGAME_SCENES.push({ id: "animals", key: "Animals_Menu", scene: AnimalsScene });
+})();

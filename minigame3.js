@@ -42,10 +42,10 @@
             explanation: "Dá para ver tudo separado! Você consegue enxergar cada pedaço de fruta diferente no pote."
         },
         {
-            name: "Suco de laranja com gelo",
+            name: "Suco de laranja de caixinha",
             image: "suco",
-            answer: "heterogenea",
-            explanation: "Mesmo que o suco pareça liso, dá para ver as pedras de gelo boiando nele. Como vemos partes diferentes, é heterogênea."
+            answer: "homogenea",
+            explanation: "Os componentes do suco estão distribuídos uniformemente, sem partes que possam ser diferenciadas a olho nu. Por isso, é uma mistura homogênea."
         }
     ];
 

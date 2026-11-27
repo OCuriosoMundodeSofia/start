@@ -6,7 +6,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#100B2B" />
   <title>O Curioso Mundo de Sofia</title>
+
+  <meta name="description" content="Uma aventura educativa: descubra a ciência com Sofia e suas amigas!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:title" content="O Curioso Mundo de Sofia" />
+  <meta property="og:description" content="Uma aventura educativa: descubra a ciência com Sofia e suas amigas!" />
+  <meta property="og:image" content="compartilhamento/capa.png" />
+  <meta property="og:image:alt" content="O Curioso Mundo de Sofia" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="O Curioso Mundo de Sofia" />
+  <meta name="twitter:description" content="Uma aventura educativa: descubra a ciência com Sofia e suas amigas!" />
+  <meta name="twitter:image" content="compartilhamento/capa.png" />
+  <meta name="twitter:image:alt" content="O Curioso Mundo de Sofia" />
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="ajustes-visuais.css" />
 </head>
 
 <body>
@@ -25,6 +39,7 @@
 
   <section id="telaInicial" aria-label="Tela inicial do jogo">
     <!-- Animação de fundo -->
+    <img id="menuBackgroundAnimation" src="animacoes/background-menu.gif" alt="" aria-hidden="true" draggable="false" />
     <div class="menu-background-animation" aria-hidden="true">
       <div class="sky-stars"></div>
       <div class="shooting-star"></div>
@@ -49,13 +64,13 @@
   </section>
 
   <!-- Animações -->
-  <video id="introVideo" src="animacoes/animacao1.mp4"
+  <video id="introVideo" playsinline webkit-playsinline disablepictureinpicture disableremoteplayback src="animacoes/animacao1.mp4"
     style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; object-fit:cover; z-index:9999; background:#000;"
     preload="auto"></video>
-  <video id="friendsVideo" src="animacoes/animacao2.mp4"
+  <video id="friendsVideo" playsinline webkit-playsinline disablepictureinpicture disableremoteplayback src="animacoes/animacao2.mp4"
     style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; object-fit:cover; z-index:9999; background:#000;"
     preload="auto"></video>
-  <video id="finalVideo" src="animacoes/animacao3.mp4"
+  <video id="finalVideo" playsinline webkit-playsinline disablepictureinpicture disableremoteplayback src="animacoes/animacao3.mp4"
     style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; object-fit:cover; z-index:9999; background:#000;"
     preload="auto"></video>
 
@@ -76,7 +91,7 @@
         <div id="dialogoOverlay" class="dialogo-overlay" hidden aria-hidden="true">
           <section class="dialogo-painel" role="dialog" aria-modal="true" aria-labelledby="dialogoTexto">
             <div class="dialogo-retrato">
-              <img id="dialogoRetrato" src="assets/sprites/characters/sofia/default/sofia-pijama0.png" alt="Sofia" />
+              <img id="dialogoRetrato" src="assets/sprites/dialogos/sofia.png" alt="Sofia" />
             </div>
             <div class="dialogo-corpo">
               <p id="dialogoTexto" aria-live="polite"></p>
@@ -120,6 +135,7 @@
   <script src="minigame1.js"></script>
   <script src="minigame2.js"></script>
   <script src="minigame3.js"></script>
+  <script src="minigame4.js"></script>
   <script src="script.js"></script>
 </body>
 

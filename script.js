@@ -67,6 +67,7 @@
   const OBJECT_ASSETS = {
     obj_bed: "assets/sprites/objects/bed.png",
     obj_desk: "assets/sprites/objects/desk.png",
+    obj_desk2: "assets/sprites/objects/desk2.png",
     obj_wardrobe: "assets/sprites/objects/wardrobe.png",
     obj_space_poster: "assets/sprites/objects/space_poster.png",
     obj_space_poster_2: "assets/sprites/objects/space_poster_2.png",
@@ -465,7 +466,7 @@
     },
 
     zoo: {
-      title: "Zoológico — Piquenique",
+      title: "Zoológico - Piquenique",
       width: 30,
       height: 20,
       layout: createZooLayout(),
@@ -486,8 +487,8 @@
         object("obj_bush", 16, 3, 1, 1, { solid: true }),
         object("obj_bush", 10, 12, 1, 1, { solid: true }),
         object("obj_bush", 23, 12, 1, 1, { solid: true }),
-        object("obj_flower", 16, 2, 1, 1, {depthOffset: -99}),
-        object("obj_flower", 16, 12, 1, 1, {depthOffset: -99}),
+        object("obj_flower", 16, 2, 1, 1, { depthOffset: -99 }),
+        object("obj_flower", 16, 12, 1, 1, { depthOffset: -99 }),
 
         object("obj_seat_laysla", 6, 10, 1, 1, {
           solid: true, collision: [0.52, 0.47, 0.2, 0.2], visualWidth: 45
@@ -548,21 +549,21 @@
           solid: true, collision: [0.04, 0.65, 0.5, 0.41], visualWidth: 45
         }),
 
-        object("obj_cat1", 16, 3, 1, 1, { 
+        object("obj_cat1", 16, 3, 1, 1, {
           solid: true, collision: [0.12, 0.50, 0.92, 0.56],
           action: "garfield", label: "Acariciar gato",
           interactionRadius: 82, depthOffset: 2,
         }),
-        object("obj_cat2", 14, 3, 1, 1, { 
+        object("obj_cat2", 14, 3, 1, 1, {
           solid: true, collision: [0.12, 0.5, 0.92, 0.56],
           action: "cat2", label: "Acariciar gato",
           interactionRadius: 82, depthOffset: 1,
         }),
-        object("obj_cat3", 12, 3, 1, 1, { 
+        object("obj_cat3", 12, 3, 1, 1, {
           solid: true, collision: [0.12, 0.50, 0.92, 0.56],
           action: "cat3", label: "Acariciar gato",
           interactionRadius: 82, depthOffset: 1,
-         }),
+        }),
 
 
         object("obj_sign_animals", 2.7, 3, 3, 2, { depthOffset: 2, visualWidth: 40 }),
@@ -578,7 +579,7 @@
   const MINIGAMES = {
     sandwiches: {
       title: "Preparação dos sanduíches",
-      description: "Escolha e combine ingredientes para atender aos pedidos das amigas e revisar os nutrientes dos alimentos."
+      description: "Monte os sanduíches para o piquenique."
     },
     puzzle: {
       title: "Quebra-cabeça de Caroline Herschel",
@@ -726,16 +727,20 @@
             key: `friend-${name}-${direction}-idle-${i}`
           })).filter((frame) => this.textures.exists(frame.key));
           if (idleFrames.length) {
-            this.anims.create({ key: idleKey, frames: idleFrames,
-              frameRate: PLAYER_ANIMATION.idleFrameRate, repeat: -1 });
+            this.anims.create({
+              key: idleKey, frames: idleFrames,
+              frameRate: PLAYER_ANIMATION.idleFrameRate, repeat: -1
+            });
           }
           const walkFrames = [
             { key: `friend-${name}-${direction}-idle-0` },
             ...[1, 2, 3].map((i) => ({ key: `friend-${name}-${direction}-walk-${i}` }))
           ].filter((frame) => this.textures.exists(frame.key));
           if (walkFrames.length > 1) {
-            this.anims.create({ key: walkKey, frames: walkFrames,
-              frameRate: PLAYER_ANIMATION.movementFrameRate, repeat: -1 });
+            this.anims.create({
+              key: walkKey, frames: walkFrames,
+              frameRate: PLAYER_ANIMATION.movementFrameRate, repeat: -1
+            });
           }
         }
       }
@@ -1066,7 +1071,7 @@
       this.cameras.main.setZoom(this.getMapZoom(map));
       this.updateCamera();
       this.setHudText(`${map.title}  ·  WASD/SETAS mover  ·  E interagir`);
-      this.releaseAllDirections();
+      // Não limpar as direções ainda pressionadas na troca de sala.
     }
 
     getCurrentOutfit() {
@@ -1314,6 +1319,23 @@
       this.showDialogueStep();
     }
 
+    // Retratos exclusivos dos diálogos. Ajuste os nomes aqui se necessário.
+    setDialoguePortrait(speaker = "Sofia", portrait = "") {
+      if (!this.dialoguePortrait) return;
+      const sofiaPortrait = this.progress.look ? "sofia" : "sofia-pijama";
+      const names = {
+        Sofia: sofiaPortrait, Duda: "duda", Laysla: "laysla",
+        Chapeleiro: "chapeleiro", Ellie: "ellie", Carl: "carl"
+      };
+      const cats = { obj_cat1: "cat1", obj_cat2: "cat2", obj_cat3: "cat3" };
+      const name = cats[portrait] || names[speaker] || sofiaPortrait;
+      const img = this.dialoguePortrait;
+      img.alt = speaker;
+      img.style.visibility = "visible";
+      img.onerror = () => { img.style.visibility = "hidden"; };
+      img.src = `assets/sprites/dialogos/${name}.png`;
+    }
+
     showDialogueStep() {
       const line = this.dialogueSequence?.[this.dialogueIndex];
       if (!line) return;
@@ -1326,12 +1348,7 @@
         this.dialogueText.textContent = `${speaker}: ${line.text}`;
         this.dialogueText.scrollTop = 0;
       }
-      if (this.dialoguePortrait) {
-        // Reutiliza os próprios sprites existentes como retratos, sem assets extras.
-        this.dialoguePortrait.src = OBJECT_ASSETS[line.portrait] ||
-          getCharacterSpriteFile(this.getCurrentOutfit(), "down", "idle", 0);
-        this.dialoguePortrait.alt = speaker;
-      }
+      this.setDialoguePortrait(speaker, line.portrait);
       if (this.dialogueOverlay) {
         this.dialogueOverlay.hidden = false;
         this.dialogueOverlay.setAttribute("aria-hidden", "false");
@@ -1351,18 +1368,10 @@
 
       if (this.dialogueText) {
         this.dialogueText.textContent = this.noticeMessage;
+        this.dialogueText.scrollTop = 0;
       }
 
-      if (this.dialoguePortrait) {
-        this.dialoguePortrait.src = getCharacterSpriteFile(
-          this.getCurrentOutfit(),
-          "down",
-          "idle",
-          0
-        );
-        this.dialoguePortrait.alt = "Sofia";
-      }
-
+      this.setDialoguePortrait("Sofia");
       if (this.dialogueOverlay) {
         this.dialogueOverlay.hidden = false;
         this.dialogueOverlay.setAttribute("aria-hidden", "false");
@@ -1462,7 +1471,25 @@
           if (!this.progress.puzzle || !this.progress.look) { this.showNotice(!this.progress.puzzle ? "Sofia: As meninas ainda não ligaram. Vou aproveitar pra montar meu quebra-cabeça na sala!" : "Sofia: As meninas ainda não ligaram. Acho que dá tempo de escolher minha roupa!"); break; }
           if (this.progress.phone) { this.showNotice("Sofia: Até já, meninas! Estou indo encontrar vocês."); break; }
           this.progress.phone = true;
-          this.showNotice("Sofia: Oi, meninas! Já estou pronta e com os sanduíches.\nAmiga: Estamos esperando você no zoológico!\nSofia: Estou a caminho!", 6500);
+          // Ao pegar o celular, troca somente a textura da mesa do quarto.
+          const desk = this.objectInstances.find(item =>
+            item.mapId === "bedroom" && item.definition.sprite === "obj_desk"
+          );
+          if (desk && this.textures.exists("obj_desk2")) {
+            const width = desk.sprite.displayWidth;
+            const height = desk.sprite.displayHeight;
+            desk.sprite.setTexture("obj_desk2");
+            desk.sprite.setDisplaySize(width, height);
+          }
+          this.showDialogueSequence([
+            { speaker: "Duda", text: "Sofia, onde você tá? Eu e a Laysla já chegamos no zoológico!" },
+            { speaker: "Sofia", text: "Ah... Desculpa a demora! Meu pai pediu pra eu passar no mercadinho antes de ir." },
+            { speaker: "Duda", text: "Ah, tá! Quer que a gente vá te encontrar?" },
+            { speaker: "Sofia", text: "Não precisa! Já tô indo!" },
+            { speaker: "Duda", text: "Tá bom! Estamos te esperando na mesa do piquenique." },
+            { speaker: "Sofia", text: "Combinado! Até já!" },
+            { speaker: "Sofia", text: "Ai, que vergonha... Como consegui perder tanto a noção do tempo? Melhor eu me apressar!" }
+          ]);
           break;
         case "mixtures":
           if (this.progress.mixtures) {
@@ -1548,25 +1575,10 @@
       document.body.classList.remove("dialogo-aberto");
       this.releaseAllDirections();
 
-      const friendsVideo = getElement("#friendsVideo");
-      if (!friendsVideo) {
-        this.dialogueOpen = false;
-        this.openMinigame("mixtures");
-        return;
-      }
-
-      friendsVideo.style.display = "block";
-      friendsVideo.play().catch(() => {
-        friendsVideo.style.display = "none";
+      playInlineCutscene(getElement("#friendsVideo"), () => {
         this.dialogueOpen = false;
         this.openMinigame("mixtures");
       });
-
-      friendsVideo.onended = () => {
-        friendsVideo.style.display = "none";
-        this.dialogueOpen = false;
-        this.openMinigame("mixtures");
-      };
     }
 
     openMinigame(minigameId) {
@@ -1596,7 +1608,7 @@
       if (!completed) return;
       if (minigameId === "puzzle") {
         this.progress.puzzle = true;
-        this.showNotice("Sofia: Consegui montar o cometa! Que história incrível a da Caroline Herschel! Agora vou ao quarto escolher minha roupa.", 4200);
+        this.showNotice("Sofia: Consegui montar o cometa! Que história incrível a da Caroline Herschel! Agora vou pro quarto escolher minha roupa.", 4200);
       } else if (minigameId === "look") {
         this.progress.look = true;
         this.refreshPlayerAppearance();
@@ -1624,10 +1636,14 @@
       this.transitioning = true;
       this.releaseAllDirections();
       const specs = [
-        { name: "duda", seat: "obj_seat_duda", col: 8.3, row: 10,
-          waypoints: [[9.1, 12.5], [5.1, 12.5], [5.1, 4.2], [6.4, 3.9]] },
-        { name: "laysla", seat: "obj_seat_laysla", col: 6, row: 10,
-          waypoints: [[6.2, 12.1], [4.25, 12.1], [4.25, 4.1], [5.5, 3.8]] }
+        {
+          name: "duda", seat: "obj_seat_duda", col: 8.3, row: 10,
+          waypoints: [[9.1, 12.5], [5.1, 12.5], [5.1, 4.2], [6.4, 3.9]]
+        },
+        {
+          name: "laysla", seat: "obj_seat_laysla", col: 6, row: 10,
+          waypoints: [[6.2, 12.1], [4.25, 12.1], [4.25, 4.1], [5.5, 3.8]]
+        }
       ];
       let finished = 0;
       for (const spec of specs) {
@@ -1739,7 +1755,6 @@
       if (this.transitioning) return;
       this.transitioning = true;
       this.progress.zoo = true;
-      this.showNotice("Sofia: Tudo pronto! Lá vou eu encontrar as meninas no zoológico!", 2000);
       this.cameras.main.fadeOut(450, 45, 58, 159);
       this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
         this.loadScenario(portal.to, portal.spawn);
@@ -1758,22 +1773,7 @@
       document.body.classList.remove("dialogo-aberto");
       this.releaseAllDirections();
 
-      const finalVideo = getElement("#finalVideo");
-      if (!finalVideo) {
-        this.playCredits();
-        return;
-      }
-
-      finalVideo.style.display = "block";
-      finalVideo.play().catch(() => {
-        finalVideo.style.display = "none";
-        this.playCredits();
-      });
-
-      finalVideo.onended = () => {
-        finalVideo.style.display = "none";
-        this.playCredits();
-      };
+      playInlineCutscene(getElement("#finalVideo"), () => this.playCredits());
     }
 
     playCredits() {
@@ -1860,6 +1860,50 @@
 
   const getElement = (selector) => document.querySelector(selector);
 
+  // Vídeos dentro da página, inclusive no Safari do iPhone.
+  function playInlineCutscene(video, onComplete) {
+    if (!video) { onComplete(); return; }
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      video.removeEventListener("ended", finish);
+      video.removeEventListener("error", finish);
+      video.pause();
+      video.style.display = "none";
+      onComplete();
+    };
+    video.controls = false;
+    video.playsInline = true;
+    video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "");
+    video.removeAttribute("controls");
+    video.loop = false;
+    video.addEventListener("ended", finish);
+    video.addEventListener("error", finish);
+    video.style.display = "block";
+    try { video.currentTime = 0; } catch (_) { }
+    // Se o navegador bloquear áudio sem gesto, tenta reprodução silenciosa.
+    const play = () => Promise.resolve(video.play());
+    try {
+      play().catch(() => {
+        if (finished) return;
+        video.muted = true;
+        return play().catch(finish);
+      });
+    } catch (_) { finish(); }
+  }
+
+  // O fundo do menu é uma imagem animada, sem elemento de mídia ou autoplay.
+  const menuAnimation = getElement("#menuBackgroundAnimation");
+  if (menuAnimation) {
+    const menu = getElement("#telaInicial");
+    const ready = () => menu.classList.add("imagem-menu-ativa");
+    menuAnimation.addEventListener("load", ready);
+    menuAnimation.addEventListener("error", () => menu.classList.remove("imagem-menu-ativa"));
+    if (menuAnimation.complete && menuAnimation.naturalWidth) ready();
+  }
+
   // Usada tanto pelo botão do menu quanto pelo final do jogo.
   function showCreditsScreen(fromMenu = true) {
     const overlay = getElement("#endingOverlay");
@@ -1908,22 +1952,22 @@
             <div class="credits-thanks-highlight">
               <h3>Inspirações das Amigas de Sofia</h3>
               <p>
-                <strong>Maria Eduarda Guimarães de Almeida</strong> — pela presença, energia e inspiração que deram vida à amizade e ao espírito companheiro na história.
+                <strong>Maria Eduarda Guimarães de Almeida:</strong> pela presença, energia e inspiração que deram vida à amizade e ao espírito companheiro na história.
               </p>
               <p>
-                <strong>Laysla Rodrigues Neves</strong> — pela criatividade, alegria e marca real que ajudaram a moldar a jornada compartilhada ao lado de Sofia.
+                <strong>Laysla Rodrigues Neves:</strong> pela criatividade, alegria e marca real que ajudaram a moldar a jornada compartilhada ao lado de Sofia.
               </p>
             </div>
             <div class="credits-role">
               <h3>Referências Históricas &amp; Científicas</h3>
               <p>
-                <strong>Caroline Herschel</strong> — astrônoma pioneira, cuja dedicação e olhar atento inspiraram o encanto por observar e compreender o céu.
+                <strong>Caroline Herschel:</strong> astrônoma pioneira, cuja dedicação e olhar atento inspiraram o encanto por observar e compreender o céu.
               </p>
             </div>
             <div class="credits-role credits-player-support">
               <h3>A Quem Jogou</h3>
               <p>
-                A você, que caminhou ao lado de Sofia até aqui: nunca duvide do valor das suas perguntas, do seu ritmo ou da sua capacidade de aprender algo novo. Mesmo os passos pequenos importam muito — continue olhando o mundo com carinho e curiosidade, porque sempre há algo bonito esperando para ser descoberto por você.
+                A você, que caminhou ao lado de Sofia até aqui: nunca duvide do valor das suas perguntas, do seu ritmo ou da sua capacidade de aprender algo novo. Mesmo os passos pequenos importam muito, continue olhando o mundo com carinho e curiosidade, porque sempre há algo bonito esperando para ser descoberto por você.
               </p>
             </div>
           </section>
@@ -1969,66 +2013,76 @@
 
   function showAboutOverlay() {
     renderMenuOverlay(`
-      <section class="info-screen about-screen ending-animate" aria-label="Sobre o Projeto Lunetas">
-        <div class="menu-background-animation" aria-hidden="true">
-          <div class="sky-stars"></div>
-          <div class="shooting-star"></div>
-          <div class="shooting-star star-2"></div>
-          <div class="shooting-star star-3"></div>
-        </div>
+    <section class="info-screen about-screen ending-animate" aria-label="Sobre o Projeto Lunetas">
+      <div class="menu-background-animation" aria-hidden="true">
+        <div class="sky-stars"></div>
+        <div class="shooting-star"></div>
+        <div class="shooting-star star-2"></div>
+        <div class="shooting-star star-3"></div>
+      </div>
 
-        <div class="info-shell">
-          <article class="about-card">
-            <div class="about-media">
-              <div class="about-media-frame">
-                <img src="assets/menu/title.png" alt="Logo de O Curioso Mundo de Sofia" class="about-main-image" />
-              </div>
-              <div class="about-media-note">
-                <img src="assets/menu/lunetas.png" alt="Logo do projeto lunetas" class="about-project-image" />
-                <div>
-                  <span class="about-chip">Projeto Lunetas</span>
-                  <p>Uma aventura educativa que convida meninas a explorar ciência, tecnologia e imaginação com curiosidade.</p>
-                </div>
+      <div class="info-shell">
+        <article class="about-card">
+          <div class="about-media">
+            <div class="about-media-frame">
+              <img src="assets/menu/title.png" alt="Logo de O Curioso Mundo de Sofia" class="about-main-image" />
+            </div>
+            <div class="about-media-note">
+              <img src="assets/menu/lunetas.png" alt="Logo do projeto Lunetas" class="about-project-image" />
+              <div>
+                <span class="about-chip">Projeto Lunetas</span>
+                <p>Uma aventura educativa que convida meninas a explorar ciência, tecnologia e imaginação com curiosidade.</p>
               </div>
             </div>
+          </div>
 
-            <div class="about-copy">
-              <p class="about-eyebrow">SOBRE NÓS</p>
-              <h1>Projeto Lunetas</h1>
-              <h2>Empoderamento de meninas na ciência e tecnologia</h2>
+          <div class="about-copy">
+            <p class="about-eyebrow">SOBRE NÓS</p>
+            <h1>Projeto Lunetas</h1>
+            <h2>Empoderamento de meninas nas áreas STEM</h2>
 
-              <p>
-                O <strong>Projeto Lunetas</strong> incentiva meninas a descobrirem o universo da ciência de forma leve,
-                criativa e acolhedora. Em <strong>O Curioso Mundo de Sofia</strong>, transformamos conteúdos educativos em uma
-                jornada interativa cheia de amizade, descobertas e brincadeiras.
-              </p>
+            <p>
+              <strong>Projeto de Extensão da UFC – Profa. Gisele S. Lopes,
+              em colaboração com o Projeto Lunetas (CNPq).</strong>
+            </p>
 
-              <p>
-                Ao longo da aventura, Sofia e suas amigas exploram temas como <strong>astronomia</strong>,
-                <strong>misturas</strong> e <strong>observação dos animais</strong>, mostrando que aprender pode ser divertido,
-                próximo do cotidiano e cheio de imaginação.
-              </p>
+            <p>
+              Por meio de experiências educativas, criativas e acolhedoras,
+              o projeto busca despertar a curiosidade científica, combater
+              estereótipos de gênero e incentivar meninas a reconhecerem
+              seu potencial para explorar, produzir e transformar conhecimento.
+            </p>
 
-              <div class="about-highlights">
-                <span>Ciência</span>
-                <span>Tecnologia</span>
-                <span>Criatividade</span>
-                <span>Aprendizagem ativa</span>
-              </div>
+            <p>
+              Nesse contexto, <strong>O Curioso Mundo de Sofia</strong> surge
+              como uma iniciativa educativa que aproxima esses objetivos
+              do universo infantojuvenil, utilizando a tecnologia, a ludicidade
+              e a aprendizagem interativa para estimular o interesse pela ciência.
+            </p>
 
-              <p class="about-closing">
-                Nosso convite é simples: <strong>pergunte, experimente, explore e descubra</strong>. Cada etapa do jogo é um
-                passo para enxergar o conhecimento como algo acessível, encantador e possível para todas.
-              </p>
-
-              <div class="about-actions">
-                <button type="button" class="overlay-action-button" data-close-overlay>VOLTAR AO MENU</button>
-              </div>
+            <div class="about-highlights">
+              <span>Ciência</span>
+              <span>Tecnologia</span>
+              <span>Empoderamento</span>
+              <span>Representatividade</span>
             </div>
-          </article>
-        </div>
-      </section>
-    `, "overlay-about");
+
+            <p class="about-closing">
+              Acreditamos que a curiosidade não tem gênero e que toda menina
+              deve ter a oportunidade de <strong>explorar, descobrir, criar
+              e transformar o mundo por meio do conhecimento.</strong>
+            </p>
+
+            <div class="about-actions">
+              <button type="button" class="overlay-action-button" data-close-overlay>
+                VOLTAR AO MENU
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  `, "overlay-about");
   }
 
   getElement("#botaoCreditos").addEventListener("click", () => showCreditsScreen(true));
@@ -2187,26 +2241,12 @@
     telaInicial.style.transition = "opacity 0.6s ease";
     telaInicial.style.opacity = "0";
 
-    setTimeout(() => {
+    // Inicia no próprio clique para aproveitar a autorização de áudio do iOS.
+    // O GIF deixa de ser exibido quando o menu é ocultado.
+    playInlineCutscene(getElement("#introVideo"), () => {
       telaInicial.style.display = "none";
-
-      const introVideo = getElement("#introVideo");
-      if (!introVideo) {
-        iniciarJogoReal();
-        return;
-      }
-
-      introVideo.style.display = "block";
-      introVideo.play().catch(() => {
-        introVideo.style.display = "none";
-        iniciarJogoReal();
-      });
-
-      introVideo.onended = () => {
-        introVideo.style.display = "none";
-        iniciarJogoReal();
-      };
-    }, 600);
+      iniciarJogoReal();
+    });
   });
 
   getElement("#trocarModo").addEventListener("click", () => {
@@ -2214,25 +2254,29 @@
     requestLandscape();
   });
 
+  const heldDirections = new Map();
+  function releaseDirectionPointer(event) {
+    const direction = heldDirections.get(event.pointerId);
+    if (!direction) return;
+    heldDirections.delete(event.pointerId);
+    mobileDirections[direction] = [...heldDirections.values()].includes(direction);
+  }
   document.querySelectorAll("#controlesMobile button[data-direcao]").forEach((button) => {
     const direction = button.dataset.direcao;
-    const press = (event) => {
+    button.addEventListener("pointerdown", (event) => {
       event.preventDefault();
+      heldDirections.set(event.pointerId, direction);
       mobileDirections[direction] = true;
-      if (button.setPointerCapture && event.pointerId !== undefined) {
-        try { button.setPointerCapture(event.pointerId); } catch (_error) { }
-      }
-    };
-    const release = (event) => {
-      if (event) event.preventDefault();
-      mobileDirections[direction] = false;
-    };
-    button.addEventListener("pointerdown", press);
-    button.addEventListener("pointerup", release);
-    button.addEventListener("pointercancel", release);
-    button.addEventListener("lostpointercapture", release);
-    button.addEventListener("contextmenu", (event) => event.preventDefault());
+      try { button.setPointerCapture(event.pointerId); } catch (_) { }
+    });
+    button.addEventListener("lostpointercapture", releaseDirectionPointer);
   });
+  window.addEventListener("pointerup", releaseDirectionPointer, true);
+  window.addEventListener("pointercancel", releaseDirectionPointer, true);
+  const mobileControls = getElement("#controlesMobile");
+  for (const type of ["contextmenu", "selectstart", "dragstart"]) {
+    mobileControls.addEventListener(type, (event) => event.preventDefault());
+  }
 
   getElement("#botaoInteragir").addEventListener("pointerdown", (event) => {
     event.preventDefault();
@@ -2246,7 +2290,8 @@
   });
   getElement("#botaoInteragir").addEventListener("contextmenu", (event) => event.preventDefault());
 
-  window.addEventListener("blur", releaseMobileDirections);
+  window.addEventListener("blur", () => { heldDirections.clear(); releaseMobileDirections(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { heldDirections.clear(); releaseMobileDirections(); } });
   updateAppHeight();
   window.addEventListener("resize", updateAppHeight);
   window.addEventListener("orientationchange", () => setTimeout(updateAppHeight, 250));
