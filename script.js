@@ -286,7 +286,7 @@
           collision: [0.08, 0.2, 0.84, 0.72],
           action: "phone",
           label: "Atender a ligação da amiga",
-          interactionRadius: 82,
+          interactionRadius: 18,
           visualWidth: 50
         }),
         object("obj_door_open_front", 4, 7, 1, 1, { depthOffset: 3 }),
@@ -298,7 +298,7 @@
           collision: [0.05, 0.14, 0.9, 0.82],
           action: "look",
           label: "Escolher o look",
-          interactionRadius: 50,
+          interactionRadius: 18,
         }),
       ]
     },
@@ -397,7 +397,7 @@
           collision: [-0.25, 0.35, 1.5, 0.55],
           action: "puzzle",
           label: "Ler o livro e montar o quebra-cabeça",
-          interactionRadius: 50,
+          interactionRadius: 18,
           visualWidth: 60
         }),
         object("obj_armchair", 1, 3.4, 1, 1, { solid: true, collision: [-0.3, 0.1, 1.1, 0.7] }),
@@ -457,7 +457,7 @@
           collision: [-0.7, 0, 2, 0.5],
           action: "sandwiches",
           label: "Preparar os sanduíches",
-          interactionRadius: 82,
+          interactionRadius: 0.2,
           visualWidth: 80
         }),
         object("obj_hutch", 7.5, 6, 2, 3, { solid: true, collision: [-0.1, 0.4, 1.4, 0.5], depthOffset: 3, visualWidth: 65 }),
@@ -496,7 +496,7 @@
         object("obj_bench_zoo1", 7.2, 10.1, 1, 1, {
           solid: true, collision: [0.04, 0.50, 0.92, 0.43],
           action: "mixtures", label: "Estudar as misturas com as amigas",
-          interactionRadius: 104, depthOffset: 1, visualWidth: 40
+          interactionRadius: 18, depthOffset: 1, visualWidth: 40
         }),
         object("obj_seat_duda", 8.3, 10, 1, 1, {
           solid: true, collision: [0.1, 0.5, 0.2, 0.18], visualWidth: 45
@@ -515,7 +515,7 @@
         object("obj_bench_zoo2", 20, 2, 1, 1, {
           solid: true, collision: [0.04, 0.50, 0.92, 0.43],
           action: "easterEgg2", label: "Ouvir a história do casal aventureiro",
-          interactionRadius: 86, depthOffset: 1, visualWidth: 40
+          interactionRadius: 18, depthOffset: 1, visualWidth: 40
         }),
         object("obj_seat_carl", 21.3, 2, 1, 1, {
           solid: true, collision: [0.1, 0.5, 0.2, 0.18], visualWidth: 45
@@ -531,13 +531,13 @@
         object("obj_seat_madHatter", 18.8, 11.8, 1, 1, {
           solid: true, collision: [0.52, 0.47, 0.2, 0.2],
           visualWidth: 45, action: "easterEgg1",
-          label: "Conversar com o convidado de cartola", interactionRadius: 72,
+          label: "Conversar com o convidado de cartola", interactionRadius: 18,
           depthOffset: 1
         }),
         object("obj_bench_zoo3", 20, 12, 1, 1, {
           solid: true, collision: [0.12, 0.50, 0.92, 0.56],
           action: "easterEgg1", label: "Investigar a mesa do chá",
-          interactionRadius: 82, depthOffset: 1, visualWidth: 40
+          interactionRadius: 18, depthOffset: 1, visualWidth: 40
         }),
         object("obj_seat_left", 21.1, 11.8, 1, 1, {
           solid: true, collision: [-0.4, 0.68, 0.66, 0.25], visualWidth: 45
@@ -552,17 +552,17 @@
         object("obj_cat1", 16, 3, 1, 1, {
           solid: true, collision: [0.12, 0.50, 0.92, 0.56],
           action: "garfield", label: "Acariciar gato",
-          interactionRadius: 82, depthOffset: 2,
+          interactionRadius: 18, depthOffset: 2,
         }),
         object("obj_cat2", 14, 3, 1, 1, {
           solid: true, collision: [0.12, 0.5, 0.92, 0.56],
           action: "cat2", label: "Acariciar gato",
-          interactionRadius: 82, depthOffset: 1,
+          interactionRadius: 18, depthOffset: 1,
         }),
         object("obj_cat3", 12, 3, 1, 1, {
           solid: true, collision: [0.12, 0.50, 0.92, 0.56],
           action: "cat3", label: "Acariciar gato",
-          interactionRadius: 82, depthOffset: 1,
+          interactionRadius: 18, depthOffset: 1,
         }),
 
 
@@ -1283,10 +1283,28 @@
 
       for (const item of this.objectInstances) {
         if (item.mapId !== this.currentMapId || !item.definition.action) continue;
-        const dx = px - item.x;
-        const dy = py - item.y;
-        const distance = Math.hypot(dx, dy);
-        const radius = item.definition.interactionRadius || Math.max(item.width, item.height) / 2 + TILE_SIZE;
+        // O portão do último minigame conserva exatamente o alcance original.
+        const isFinalMinigame = item.definition.action === "animalsEntrance";
+        let distance;
+        let radius;
+        if (isFinalMinigame) {
+          distance = Math.hypot(px - item.x, py - item.y);
+          radius = item.definition.interactionRadius || Math.max(item.width, item.height) / 2 + TILE_SIZE;
+        } else {
+          // Medir a distância entre a área de Sofia e a colisão real do objeto,
+          // em vez de usar o ponto de origem do sprite (na base da imagem).
+          const box = item.collider || {
+            x: item.x - item.width / 2,
+            y: item.y - item.height,
+            width: item.width,
+            height: item.height
+          };
+          const player = this.playerState;
+          const dx = Math.max(box.x - (player.x + player.width), player.x - (box.x + box.width), 0);
+          const dy = Math.max(box.y - (player.y + player.height), player.y - (box.y + box.height), 0);
+          distance = Math.hypot(dx, dy);
+          radius = item.definition.interactionRadius ?? 18;
+        }
         if (distance <= radius && distance < bestDistance) {
           best = { type: "object", action: item.definition.action, label: item.definition.label, distance };
           bestDistance = distance;
@@ -1979,7 +1997,34 @@
       </div>
       <button id="fecharCreditos" type="button">${fromMenu ? "VOLTAR AO MENU" : "SAIR PARA O MENU"}</button>
     `;
+    const creditsScroll = overlay.querySelector(".credits-scroll");
+    const endTitle = overlay.querySelector(".credits-end-title");
+
+    let creditsFrame = null;
+
+    function checkCreditsPosition() {
+      if (overlay.hidden || !creditsScroll.isConnected) return;
+
+      const endRect = endTitle.getBoundingClientRect();
+      const endCenter = endRect.top + endRect.height / 2;
+      const screenCenter = window.innerHeight / 2;
+
+      if (endCenter <= screenCenter) {
+        creditsScroll.style.animationPlayState = "paused";
+        creditsFrame = null;
+        return;
+      }
+
+      creditsFrame = requestAnimationFrame(checkCreditsPosition);
+    }
+
+    creditsFrame = requestAnimationFrame(checkCreditsPosition);
+
     overlay.querySelector("#fecharCreditos").addEventListener("click", () => {
+      if (creditsFrame !== null) {
+        cancelAnimationFrame(creditsFrame);
+      }
+
       if (fromMenu) {
         overlay.hidden = true;
         overlay.innerHTML = "";

@@ -36,7 +36,7 @@
             explicacao: 'Assim como a girafa, o leão é um mamífero. Entretanto, é carnívoro e se alimenta de outros animais. Vive principalmente em savanas e campos abertos, onde encontra suas presas.'
         }
     ];
-    const ASSETS = { Girafa: ["animals_girafa", "assets/sprites/animals/girafa.jpg"], "Leão": ["animals_leao", "assets/sprites/animals/leao.jpg"], "Jacaré": ["animals_jacare", "assets/sprites/animals/jacare.jpg"], Papagaio: ["animals_papagaio", "assets/sprites/animals/papagaio.jpg"] };
+    const ASSETS = { Girafa: ["animals_girafa", "assets/sprites/animals/girafa.png"], "Leão": ["animals_leao", "assets/sprites/animals/leao.png"], "Jacaré": ["animals_jacare", "assets/sprites/animals/jacare.png"], Papagaio: ["animals_papagaio", "assets/sprites/animals/papagaio.png"] };
     class AnimalsScene extends Phaser.Scene {
         constructor() { super({ key: "Animals_Menu" }); }
         init() { this.index = 0; this.closing = false; this.answered = false; this.items = []; }

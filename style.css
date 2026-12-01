@@ -665,14 +665,14 @@ button:focus-visible {
 .credits-scroll h1 {
   font-family: "Alagard", monospace;
   font-size: 28px;
-  color: #FFB347;
+  color: var(--cor-laranja);
   margin-bottom: 30px;
 }
 
 .credits-scroll h2 {
   font-family: "Alagard", monospace;
   font-size: 20px;
-  color: #8DFFB2;
+  color: var(--cor-rosa);
   margin-top: 40px;
   margin-bottom: 15px;
 }
@@ -681,7 +681,7 @@ button:focus-visible {
   font-size: 14px;
   line-height: 1.8;
   margin-bottom: 15px;
-  color: #DDDDDD;
+  color: var(--cor-branco);
 }
 
 #fecharCreditos {
@@ -1814,3 +1814,13 @@ h1, h2, h3, #label-cenario, #painel-missoes span, .about-eyebrow, .about-copy h2
 
 #menuBackgroundAnimation { visibility:hidden; -webkit-touch-callout:none; user-select:none; -webkit-user-select:none; }
 #telaInicial.imagem-menu-ativa #menuBackgroundAnimation { visibility:visible; }
+
+/* Créditos — cores oficiais do Projeto Lunetas; fundo preto preservado. */
+#endingOverlay .credits-container { background: #000000; color: var(--cor-branco); }
+#endingOverlay .credits-scroll h3 { color: var(--cor-branco); }
+#endingOverlay .credits-scroll .credits-tagline,
+#endingOverlay .credits-scroll strong,
+#endingOverlay .credits-player-support h3 { color: var(--cor-rosa); }
+#endingOverlay .credits-end-title { color: var(--cor-laranja); }
+#endingOverlay #fecharCreditos { background: var(--cor-roxo); border-color: var(--cor-rosa); color: var(--cor-branco); }
+#endingOverlay #fecharCreditos:hover { background: var(--cor-rosa); color: var(--cor-azul); }
