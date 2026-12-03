@@ -174,7 +174,7 @@
                 fontSize: "16px",
                 color: "#FFFFFF",
                 align: "center",
-                wordWrap: { width: 240 }
+                wordWrap: { width: 380 }
             }).setOrigin(0.5);
 
             // DM Sans para o contador de peças

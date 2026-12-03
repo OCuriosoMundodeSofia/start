@@ -1,0 +1,518 @@
+/* =========================================================
+   O CURIOSO MUNDO DE SOFIA — AJUSTES VISUAIS
+   Interfaces de "Sobre nós" e "Créditos".
+   Usa somente as cores do projeto e as três fontes já existentes
+   (Alagard, Pixelify Sans e DM Sans).
+   ========================================================= */
+
+:root {
+  --sofia-noite: #100b2b;
+  --sofia-noite-2: #1d1045;
+  --sofia-ameixa: #3b0050;
+  --sofia-lilas-escuro: #613175;
+  --sofia-creme: #f1dca6;
+  --sofia-cartao: rgba(45, 58, 159, 0.22);
+  --sofia-cartao-borda: var(--cor-roxo);
+  /* Céu estrelado em pixels, reaproveitado nos dois painéis. */
+  --sofia-estrelas:
+    radial-gradient(1.6px 1.6px at 24px 36px, #ffffff 60%, transparent 70%),
+    radial-gradient(1.2px 1.2px at 140px 92px, var(--cor-rosa) 60%, transparent 70%),
+    radial-gradient(1.4px 1.4px at 78px 170px, #ffffff 60%, transparent 70%),
+    radial-gradient(1px 1px at 190px 20px, var(--sofia-creme) 60%, transparent 70%),
+    radial-gradient(1.2px 1.2px at 230px 210px, #ffffff 60%, transparent 70%),
+    radial-gradient(1px 1px at 300px 120px, var(--cor-rosa) 60%, transparent 70%);
+}
+
+/* ---------- Fundo comum dos painéis do menu ---------- */
+#endingOverlay.overlay-menu-credits {
+  background:
+    var(--sofia-estrelas),
+    radial-gradient(ellipse 90% 60% at 50% 115%, rgba(142, 68, 173, 0.55), transparent 70%),
+    linear-gradient(180deg, var(--sofia-noite) 0%, var(--sofia-noite-2) 60%, #2a1450 100%);
+  background-size: 320px 260px, 320px 260px, 320px 260px, 320px 260px, 320px 260px, 320px 260px, 100% 100%, 100% 100%;
+  box-shadow: inset 4px 0 0 var(--cor-roxo), inset 7px 0 0 var(--sofia-noite), inset 9px 0 0 var(--cor-rosa);
+}
+#endingOverlay.overlay-menu-credits .credits-container,
+#endingOverlay.overlay-menu-about .credits-container {
+  background: transparent;
+  border-left: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cor-roxo) transparent;
+}
+#endingOverlay.overlay-menu-credits .credits-container::-webkit-scrollbar { width: 8px; }
+#endingOverlay.overlay-menu-credits .credits-container::-webkit-scrollbar-thumb {
+  background: var(--cor-roxo);
+  border: 2px solid var(--sofia-noite);
+}
+
+/* Cartão em pixel art: borda roxa, contorno escuro, sombra deslocada e
+   quatro "rebites" cor-de-rosa nos cantos, como no botão do menu. */
+#endingOverlay .sofia-about .about-badge,
+#endingOverlay .sofia-about .about-block,
+#endingOverlay .sofia-about .about-closing,
+#endingOverlay .sofia-credits .credits-role,
+#endingOverlay .sofia-credits .credits-thanks-highlight {
+  position: relative;
+  border: 3px solid var(--sofia-cartao-borda);
+  border-radius: 0;
+  background:
+    linear-gradient(var(--cor-rosa), var(--cor-rosa)) top 5px left 5px / 4px 4px no-repeat,
+    linear-gradient(var(--cor-rosa), var(--cor-rosa)) top 5px right 5px / 4px 4px no-repeat,
+    linear-gradient(var(--cor-rosa), var(--cor-rosa)) bottom 5px left 5px / 4px 4px no-repeat,
+    linear-gradient(var(--cor-rosa), var(--cor-rosa)) bottom 5px right 5px / 4px 4px no-repeat,
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 40%),
+    var(--sofia-cartao);
+  box-shadow:
+    0 0 0 3px var(--sofia-noite),
+    6px 6px 0 3px rgba(0, 0, 0, 0.45);
+}
+
+/* =========================================================
+   SOBRE NÓS
+   ========================================================= */
+#endingOverlay.overlay-menu-about .credits-container.sofia-about {
+  padding: clamp(56px, 9vh, 76px) clamp(18px, 3.4vw, 46px) clamp(24px, 5vh, 44px);
+  text-align: left;
+}
+#endingOverlay .sofia-about .about-copy {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2.8vh, 22px);
+  max-width: 620px;
+  margin: 0 auto;
+  color: var(--cor-branco);
+}
+
+#endingOverlay .sofia-about .about-hero {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 22px);
+  margin-bottom: 4px;
+}
+#endingOverlay .sofia-about .about-logo {
+  flex: 0 0 auto;
+  width: clamp(64px, 9vw, 112px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 50%;
+  background: #c9a8ee;
+  box-shadow:
+    0 0 0 3px var(--sofia-noite),
+    0 0 0 6px var(--cor-rosa),
+    0 0 0 9px var(--sofia-noite),
+    0 0 26px 10px rgba(142, 68, 173, 0.55);
+  animation: sofiaFlutuar 4.5s ease-in-out infinite;
+}
+#endingOverlay .sofia-about .about-hero-text { min-width: 0; }
+#endingOverlay .sofia-about .about-eyebrow {
+  display: inline-block;
+  margin: 0 0 6px;
+  padding: 3px 10px 2px;
+  font-size: clamp(10px, 1.1vw, 13px);
+  letter-spacing: 0.12em;
+  color: var(--sofia-ameixa);
+  background: var(--cor-rosa);
+  box-shadow: 0 0 0 2px var(--sofia-noite), 3px 3px 0 2px rgba(0, 0, 0, 0.4);
+}
+#endingOverlay .sofia-about .about-copy h1 {
+  margin: 4px 0 2px;
+  font-size: clamp(24px, 3.4vw, 42px);
+  line-height: 1.05;
+  color: var(--cor-rosa);
+  text-shadow: 3px 3px 0 var(--sofia-ameixa), 0 0 18px rgba(255, 183, 178, 0.35);
+}
+#endingOverlay .sofia-about .about-copy h2 {
+  margin: 0;
+  font-size: clamp(13px, 1.6vw, 19px);
+  line-height: 1.25;
+  color: var(--sofia-creme);
+}
+
+#endingOverlay .sofia-about .about-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px 12px 14px;
+  background-color: transparent;
+  --sofia-cartao: linear-gradient(90deg, rgba(255, 140, 0, 0.2), rgba(142, 68, 173, 0.18));
+  border-color: var(--cor-laranja);
+}
+#endingOverlay .sofia-about .about-badge-tag {
+  flex: 0 0 auto;
+  padding: 4px 8px 3px;
+  font-family: "Pixelify Sans", monospace;
+  font-size: clamp(10px, 1vw, 12px);
+  letter-spacing: 0.08em;
+  color: var(--sofia-noite);
+  background: var(--cor-laranja);
+  box-shadow: 0 0 0 2px var(--sofia-noite);
+}
+#endingOverlay .sofia-about .about-badge p {
+  margin: 0;
+  font-size: clamp(11px, 1.25vw, 15px);
+  line-height: 1.45;
+}
+
+#endingOverlay .sofia-about .about-block { padding: 14px 18px 14px; }
+#endingOverlay .sofia-about .about-block h3 {
+  margin: 0 0 6px;
+  font-size: clamp(14px, 1.6vw, 19px);
+  color: var(--cor-laranja);
+}
+#endingOverlay .sofia-about .about-block h3 span { color: var(--cor-rosa); margin-right: 4px; }
+#endingOverlay .sofia-about .about-block p {
+  margin: 0;
+  font-size: clamp(11px, 1.25vw, 15px);
+  line-height: 1.55;
+  color: #f4ecff;
+}
+#endingOverlay .sofia-about .about-block-game { --sofia-cartao: rgba(142, 68, 173, 0.24); }
+#endingOverlay .sofia-about strong { color: var(--cor-rosa); font-weight: 700; }
+#endingOverlay .sofia-about .about-badge strong { color: var(--cor-branco); }
+
+#endingOverlay .sofia-about .about-verbs {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 12px;
+  margin: 4px 0;
+  padding: 0;
+}
+#endingOverlay .sofia-about .about-verbs li {
+  padding: 6px 14px 5px;
+  font-family: "Pixelify Sans", monospace;
+  font-weight: 700;
+  font-size: clamp(11px, 1.2vw, 14px);
+  color: var(--sofia-lilas-escuro);
+  border: 8px solid transparent;
+  border-image: url("assets/menu/botao.png") 8 fill / 8px / 0 stretch;
+  image-rendering: pixelated;
+  transition: transform 0.2s ease;
+}
+#endingOverlay .sofia-about .about-verbs li:nth-child(odd) { transform: rotate(-2deg); }
+#endingOverlay .sofia-about .about-verbs li:nth-child(even) { transform: rotate(2deg); }
+#endingOverlay .sofia-about .about-verbs li:hover { transform: translateY(-3px) rotate(0); }
+
+#endingOverlay .sofia-about .about-closing {
+  margin: 0;
+  padding: 18px 20px 18px 54px;
+  font-family: "DM Sans", sans-serif;
+  font-size: clamp(12px, 1.35vw, 16px);
+  line-height: 1.55;
+  color: var(--cor-branco);
+  --sofia-cartao: linear-gradient(135deg, rgba(255, 183, 178, 0.22), rgba(142, 68, 173, 0.3));
+  border-color: var(--cor-rosa);
+}
+#endingOverlay .sofia-about .about-closing::before {
+  content: "✦";
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 26px;
+  color: var(--cor-laranja);
+  text-shadow: 0 0 10px rgba(255, 140, 0, 0.7);
+  animation: sofiaBrilho 2.4s ease-in-out infinite;
+}
+#endingOverlay .sofia-about .about-closing strong { color: var(--cor-rosa); }
+
+/* =========================================================
+   CRÉDITOS (menu e final do jogo)
+   ========================================================= */
+#endingOverlay .sofia-credits { font-family: "DM Sans", sans-serif; }
+#endingOverlay:not(.overlay-menu-credits) .credits-container.sofia-credits {
+  /* Final do jogo: o fundo continua quase preto, agora com estrelas. */
+  background:
+    var(--sofia-estrelas),
+    radial-gradient(ellipse 80% 50% at 50% 110%, rgba(45, 58, 159, 0.45), transparent 70%),
+    #000000;
+  background-size: 320px 260px, 320px 260px, 320px 260px, 320px 260px, 320px 260px, 320px 260px, 100% 100%, 100% 100%;
+}
+#endingOverlay:not(.overlay-menu-credits) .sofia-credits .credits-scroll {
+  width: min(86%, 760px);
+  animation-duration: 85s;
+}
+#endingOverlay.overlay-menu-credits .credits-container.sofia-credits {
+  padding: clamp(50px, 8vh, 70px) clamp(18px, 3vw, 40px) 30px;
+}
+
+#endingOverlay .sofia-credits .credits-header { margin-bottom: 8px; }
+#endingOverlay .sofia-credits .credits-eyebrow {
+  display: inline-block;
+  margin: 0 0 12px !important;
+  padding: 3px 10px 2px;
+  font-family: "Alagard", monospace;
+  font-size: clamp(10px, 1.1vw, 13px) !important;
+  letter-spacing: 0.14em;
+  line-height: 1.4 !important;
+  color: var(--sofia-ameixa) !important;
+  background: var(--cor-rosa);
+  box-shadow: 0 0 0 2px var(--sofia-noite), 3px 3px 0 2px rgba(0, 0, 0, 0.4);
+}
+#endingOverlay .sofia-credits .credits-scroll h1 {
+  margin: 4px 0 10px;
+  font-size: clamp(20px, 3vw, 36px);
+  line-height: 1.1;
+  color: var(--cor-laranja);
+  text-shadow: 3px 3px 0 var(--sofia-ameixa), 0 0 22px rgba(255, 140, 0, 0.35);
+}
+#endingOverlay .sofia-credits .credits-tagline {
+  margin-bottom: 4px;
+  font-size: clamp(12px, 1.5vw, 17px);
+  color: var(--cor-rosa);
+}
+#endingOverlay .sofia-credits .credits-subtitle {
+  font-size: clamp(11px, 1.25vw, 14px);
+  color: #d9cdf0;
+}
+
+/* Divisor: linha pontilhada em pixels com uma estrela no meio. */
+#endingOverlay .sofia-credits .credits-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(80%, 360px);
+  margin: 14px auto 4px;
+  color: var(--cor-laranja);
+  font-size: 18px;
+}
+#endingOverlay .sofia-credits .credits-divider::before,
+#endingOverlay .sofia-credits .credits-divider::after {
+  content: "";
+  flex: 1;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, var(--cor-rosa) 0 4px, transparent 4px 8px);
+}
+#endingOverlay .sofia-credits .credits-divider span { animation: sofiaBrilho 2.4s ease-in-out infinite; }
+
+/* Título de seção dentro de uma faixa. */
+#endingOverlay .sofia-credits .credits-section > h2 {
+  position: relative;
+  display: inline-block;
+  margin: clamp(26px, 5vh, 44px) auto clamp(16px, 3vh, 22px);
+  padding: 8px 22px 6px;
+  font-size: clamp(13px, 1.8vw, 20px);
+  letter-spacing: 0.04em;
+  color: var(--cor-branco);
+  background: var(--cor-roxo);
+  box-shadow:
+    0 0 0 3px var(--sofia-noite),
+    0 0 0 5px var(--cor-rosa),
+    0 0 0 8px var(--sofia-noite),
+    5px 6px 0 6px rgba(0, 0, 0, 0.45);
+}
+#endingOverlay .sofia-credits .credits-section > h2::before,
+#endingOverlay .sofia-credits .credits-section > h2::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  background: var(--cor-laranja);
+  box-shadow: 0 0 0 3px var(--sofia-noite);
+  transform: translateY(-50%) rotate(45deg);
+}
+#endingOverlay .sofia-credits .credits-section > h2::before { left: -22px; }
+#endingOverlay .sofia-credits .credits-section > h2::after { right: -22px; }
+
+#endingOverlay .sofia-credits .credits-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 16px;
+  text-align: center;
+}
+#endingOverlay .sofia-credits .credits-role-wide { grid-column: 1 / -1; }
+
+#endingOverlay .sofia-credits .credits-role {
+  padding: 16px 14px 14px;
+  margin: 0 0 4px;
+}
+#endingOverlay .sofia-credits .credits-role-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-bottom: 6px;
+  font-size: 16px;
+  color: var(--sofia-ameixa);
+  background: var(--cor-rosa);
+  box-shadow: 0 0 0 2px var(--sofia-noite), 3px 3px 0 2px rgba(0, 0, 0, 0.4);
+}
+#endingOverlay .sofia-credits .credits-scroll h3 {
+  margin: 0 0 8px;
+  font-size: clamp(13px, 1.55vw, 18px);
+  line-height: 1.2;
+  color: var(--cor-laranja);
+}
+#endingOverlay .sofia-credits .credits-names {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 8px;
+  margin: 0 !important;
+}
+#endingOverlay .sofia-credits .credits-names span {
+  padding: 3px 10px;
+  font-size: clamp(11px, 1.25vw, 14px);
+  line-height: 1.5;
+  color: var(--cor-branco);
+  background: rgba(16, 11, 43, 0.65);
+  border: 1px solid rgba(255, 183, 178, 0.45);
+}
+#endingOverlay .sofia-credits .credits-names em { color: var(--cor-rosa); font-style: normal; font-weight: 700; }
+
+#endingOverlay .sofia-credits .credits-role p,
+#endingOverlay .sofia-credits .credits-thanks-highlight p {
+  font-size: clamp(11px, 1.25vw, 14px);
+  line-height: 1.6;
+  margin-bottom: 0;
+}
+
+/* Agradecimentos com os retratos das personagens. */
+#endingOverlay .sofia-credits .credits-thanks-highlight {
+  padding: 18px 16px 14px;
+  margin-bottom: 18px;
+  text-align: left;
+  border-color: var(--cor-rosa);
+  --sofia-cartao: linear-gradient(135deg, rgba(255, 183, 178, 0.16), rgba(142, 68, 173, 0.24));
+}
+#endingOverlay .sofia-credits .credits-thanks-highlight h3 { text-align: center; color: var(--cor-rosa); }
+#endingOverlay .sofia-credits .credits-friend,
+#endingOverlay .sofia-credits .credits-player-support {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+#endingOverlay .sofia-credits .credits-friend + .credits-friend {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 2px dashed rgba(255, 183, 178, 0.3);
+}
+#endingOverlay .sofia-credits .credits-friend img,
+#endingOverlay .sofia-credits .credits-player-support img {
+  flex: 0 0 auto;
+  width: clamp(50px, 6vw, 70px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: center top;
+  image-rendering: pixelated;
+  background: linear-gradient(180deg, #e4c8ef, #c89be0);
+  box-shadow: 0 0 0 3px var(--sofia-lilas-escuro), 0 0 0 5px var(--sofia-noite), 4px 4px 0 5px rgba(0, 0, 0, 0.4);
+}
+#endingOverlay .sofia-credits .credits-scroll strong { color: var(--cor-rosa); }
+
+#endingOverlay .sofia-credits .credits-reference { text-align: center; margin-bottom: 18px; }
+#endingOverlay .sofia-credits .credits-player-support {
+  padding: 18px 18px 16px;
+  text-align: left;
+  border-color: var(--cor-laranja);
+  --sofia-cartao: linear-gradient(135deg, rgba(255, 140, 0, 0.16), rgba(45, 58, 159, 0.3));
+}
+#endingOverlay .sofia-credits .credits-player-support h3 { color: var(--cor-laranja); }
+
+#endingOverlay .sofia-credits .credits-closing { margin-top: 30px; }
+#endingOverlay .sofia-credits .credits-closing p {
+  margin-top: 10px;
+  font-size: clamp(12px, 1.4vw, 16px) !important;
+  color: var(--cor-rosa) !important;
+}
+#endingOverlay .sofia-credits .credits-end-title {
+  margin-top: 26px;
+  font-size: clamp(42px, 7vw, 84px);
+  color: var(--cor-laranja);
+  text-shadow: 4px 4px 0 var(--sofia-ameixa), 0 0 30px rgba(255, 140, 0, 0.5);
+  letter-spacing: 0.08em;
+}
+
+/* Botão "VOLTAR AO MENU" do final, com o mesmo botão em pixel do menu. */
+#endingOverlay:not(.overlay-menu-credits) #fecharCreditos {
+  padding: 2px 14px;
+  border: 12px solid transparent;
+  border-image: url("assets/menu/botao.png") 8 fill / 12px / 0 stretch;
+  image-rendering: pixelated;
+  background: none;
+  color: var(--sofia-lilas-escuro);
+  font-family: "Pixelify Sans", monospace;
+  font-weight: 900;
+  font-size: clamp(13px, 1.5vw, 16px);
+}
+#endingOverlay:not(.overlay-menu-credits) #fecharCreditos:hover {
+  background: none;
+  color: var(--sofia-ameixa);
+  transform: translate(2px, 2px);
+}
+
+/* ---------- Animações leves ---------- */
+@keyframes sofiaFlutuar {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes sofiaBrilho {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #endingOverlay .sofia-about .about-logo,
+  #endingOverlay .sofia-about .about-closing::before,
+  #endingOverlay .sofia-credits .credits-divider span { animation: none; }
+}
+
+/* ---------- Celular na horizontal (pouca altura) ---------- */
+@media (max-height: 460px) {
+  #endingOverlay.overlay-menu-about .credits-container.sofia-about,
+  #endingOverlay.overlay-menu-credits .credits-container.sofia-credits {
+    padding: 52px 14px 18px 20px;
+  }
+  #endingOverlay .sofia-about .about-copy { gap: 10px; }
+  #endingOverlay .sofia-about .about-hero { flex-direction: row; }
+  #endingOverlay .sofia-about .about-logo { width: 54px; }
+  #endingOverlay .sofia-about .about-badge { flex-direction: column; align-items: flex-start; gap: 6px; }
+  #endingOverlay .sofia-about .about-block,
+  #endingOverlay .sofia-about .about-closing { padding-top: 10px; padding-bottom: 10px; }
+  #endingOverlay .sofia-credits .credits-grid { gap: 12px; }
+  #endingOverlay .sofia-credits .credits-friend img,
+  #endingOverlay .sofia-credits .credits-player-support img { width: 44px; }
+}
+
+/* Integração com o CSS-base: preserva o novo tema nos painéis laterais. */
+#endingOverlay.overlay-menu-credits .credits-container.sofia-credits,
+#endingOverlay.overlay-menu-about .credits-container.sofia-about {
+  background: transparent;
+  border-left: 0;
+}
+#endingOverlay.overlay-menu-credits .sofia-credits .credits-scroll h1 {
+  margin: 4px 0 10px;
+  font-size: clamp(20px, 3vw, 36px);
+}
+#endingOverlay.overlay-menu-credits .sofia-credits .credits-section > h2 {
+  margin: clamp(26px, 5vh, 44px) auto clamp(16px, 3vh, 22px);
+  color: var(--cor-branco);
+}
+#endingOverlay.overlay-menu-credits .sofia-credits .credits-end-title {
+  margin-top: 26px;
+  font-size: clamp(42px, 7vw, 84px);
+}
+
+/* Créditos finais: todos os cartões de desenvolvimento seguem o primeiro. */
+#endingOverlay:not(.overlay-menu-credits) .sofia-credits .credits-grid {
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+}
+#endingOverlay:not(.overlay-menu-credits) .sofia-credits .credits-grid > .credits-role {
+  grid-column: 1 / -1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 14px 14px;
+  margin: 0 0 4px;
+  text-align: center;
+}
+#endingOverlay:not(.overlay-menu-credits) .sofia-credits .credits-grid .credits-names {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}

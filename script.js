@@ -280,7 +280,7 @@
       ],
       objects: [
         object("obj_space_poster", 1.5, 0.7, 2, 1, { depthOffset: 20 }),
-        object("obj_space_poster_2", 5.5, 0.73, 2, 1, { depthOffset: 20 }),
+        object("obj_space_poster_2", 5.5, 0.73, 2, 1, { depthOffset: 20, action: "extraAstronomia", label: "Observar o pôster espacial", interactionRadius: 44 }),
         object("obj_desk", 3.5, 1.4, 2, 1, {
           solid: true,
           collision: [0.08, 0.2, 0.84, 0.72],
@@ -291,7 +291,7 @@
         }),
         object("obj_door_open_front", 4, 7, 1, 1, { depthOffset: 3 }),
         object("obj_cat_decoration", 0.8, 5.5, 1, 1, { depthOffset: 20, visualWidth: 20 }),
-        object("obj_books", 7.2, 5, 1, 1, { depthOffset: 20, visualWidth: 20, solid: true, collision: [0.15, 0.12, 0.75, 0.85] }),
+        object("obj_books", 7.2, 5, 1, 1, { depthOffset: 20, visualWidth: 20, solid: true, collision: [0.15, 0.12, 0.75, 0.85], action: "extraComputacao", label: "Explorar os livros", interactionRadius: 18 }),
         object("obj_bed", 1.5, 2.2, 2, 2, { solid: true, collision: [0.14, 0.02, 1.1, 0.7], visualWidth: 50 }),
         object("obj_wardrobe", 7, 1.6, 2, 2, {
           solid: true,
@@ -403,7 +403,7 @@
         object("obj_armchair", 1, 3.4, 1, 1, { solid: true, collision: [-0.3, 0.1, 1.1, 0.7] }),
         object("obj_portrait", 5.4, 0.8, 2, 1, { depthOffset: 20, visualWidth: 20 }),
         object("obj_tv", 3, 6, 2, 1, { solid: true, collision: [-0.3, 0.1, 1.55, 0.7], visualWidth: 60 }),
-        object("obj_living_room_table", 9, 1.7, 1, 1, { depthOffset: 3, solid: true, collision: [0.17, 0.1, 0.55, 0.7] }),
+        object("obj_living_room_table", 9, 1.7, 1, 1, { depthOffset: 3, solid: true, collision: [0.17, 0.1, 0.55, 0.7], action: "extraEngenharia", label: "Examinar a mesinha", interactionRadius: 18 }),
         object("obj_door_closed_front", 7, 8, 1, 1, { solid: true, collision: [-0.3, 0.9, 1.1, 0.7] })
       ]
     },
@@ -479,7 +479,7 @@
       objects: [
         object("obj_tree", 1.4, 1, 2, 3, { solid: true, collision: [0.18, 0.48, 0.64, 0.45], visualWidth: 60 }),
         object("obj_tree", 6.6, 1, 2, 3, { solid: true, collision: [0.18, 0.48, 0.64, 0.45], visualWidth: 60 }),
-        object("obj_tree", 27, 1, 2, 3, { solid: true, collision: [0.18, 0.48, 0.64, 0.45], visualWidth: 60 }),
+        object("obj_tree", 27, 1, 2, 3, { solid: true, collision: [0.18, 0.48, 0.64, 0.45], visualWidth: 60, action: "extraEcologia", label: "Observar a árvore", interactionRadius: 18 }),
         object("obj_tree", 7, 6, 2, 3, { solid: true, collision: [0.18, 0.48, 0.64, 0.45], visualWidth: 60 }),
         object("obj_tree", 19, 9, 2, 3, { solid: true, collision: [0.18, 0.48, 0.64, 0.45], visualWidth: 60 }),
         object("obj_tree", 6, 17, 2, 3, { solid: true, collision: [0.18, 0.48, 0.64, 0.45], visualWidth: 60 }),
@@ -1057,7 +1057,8 @@
         return;
       }
 
-      this.releaseAllDirections();
+      // Os ponteiros ativos pertencem aos controles HTML, não ao mapa.
+      // Mantê-los até pointerup/pointercancel evita parar ao atravessar portas.
       this.currentMapId = mapId;
       document.body.dataset.scenario = mapId;
       for (const [id, scenarioView] of this.scenarioViews.entries()) {
@@ -1283,6 +1284,7 @@
       const py = this.playerState.y + this.playerState.height / 2;
       let best = null;
       let bestDistance = Infinity;
+      let bestOptional = null;
 
       for (const item of this.objectInstances) {
         if (item.mapId !== this.currentMapId || !item.definition.action) continue;
@@ -1307,19 +1309,33 @@
           const dy = Math.max(box.y - (player.y + player.height), player.y - (box.y + box.height), 0);
           distance = Math.hypot(dx, dy);
           radius = item.definition.interactionRadius ?? 18;
+          // Tolerância extra em unidades lógicas do mapa, somente no modo mobile.
+          if (mode === "mobile") {
+            if (item.definition.action === "sandwiches") radius = Math.max(radius, 28);
+            if (item.definition.action === "mixtures") radius = Math.max(radius, 48);
+          }
+        }
+        if (item.definition.action.startsWith("extra")) {
+          if (mode === "mobile") radius = Math.max(radius, 28);
+          if (distance <= radius && (!bestOptional || distance < bestOptional.distance)) {
+            bestOptional = { type: "object", action: item.definition.action, label: item.definition.label, distance };
+          }
+          continue;
         }
         if (distance <= radius && distance < bestDistance) {
           best = { type: "object", action: item.definition.action, label: item.definition.label, distance };
           bestDistance = distance;
         }
       }
-      return best;
+      return best || bestOptional;
     }
 
     updateInteractionPrompt() {
       const map = MAPS[this.currentMapId];
       const target = this.getNearbyTarget();
-      let text = `${map.title}  ·  WASD/SETAS mover  ·  E interagir`;
+      let text = mode === "mobile"
+        ? `${map.title}  ·  Setas: mover  ·  E: interagir`
+        : `${map.title}  ·  WASD/SETAS mover  ·  E interagir`;
       if (target) text = `E  ·  ${target.label}`;
       this.setHudText(text);
     }
@@ -1520,6 +1536,32 @@
             break;
           }
           this.playPreMixturesCutscene();
+          break;
+        // Descobertas opcionais: não alteram missões, progresso nem desbloqueios.
+        case "extraComputacao":
+          this.showDialogueSequence([
+            { speaker: "Sofia", text: "Um livro sobre Ada Lovelace! Ela descreveu um algoritmo para uma máquina de calcular que ainda nem tinha sido construída." },
+            { speaker: "Sofia", text: "Que incrível! Programar também é imaginar soluções. Posso criar jogos, aplicativos e ferramentas que ajudem outras pessoas!" }
+          ]);
+          break;
+        case "extraAstronomia":
+          this.showDialogueSequence([
+            { speaker: "Sofia", text: "Esse pôster me lembrou de Katherine Johnson. Ela calculou trajetórias de missões espaciais usando matemática!" },
+            { speaker: "Sofia", text: "Já pensou em ajudar uma nave a chegar ao espaço? A matemática pode me levar muito longe!" }
+          ]);
+          break;
+        case "extraEngenharia":
+          this.showDialogueSequence([
+            { speaker: "Sofia", text: "Como será que essa mesa consegue sustentar tanto peso? O formato e os materiais fazem diferença." },
+            { speaker: "Sofia", text: "Engenheiras usam ciência e criatividade para projetar estruturas, máquinas e soluções. Eu adoraria inventar alguma coisa!" }
+          ]);
+          break;
+        case "extraEcologia":
+          this.showDialogueSequence([
+            { speaker: "Sofia", text: "Essa árvore abriga tantos seres vivos! Até os insetos têm um papel importante nesse ambiente." },
+            { speaker: "Sofia", text: "A cientista brasileira Bertha Lutz estudou anfíbios. Que tal observar a natureza e descobrir novas perguntas sobre ela?" },
+            { speaker: "Sofia", text: "Estudar biologia também pode ajudar a proteger os animais e seus habitats." }
+          ]);
           break;
         case "easterEgg1":
           this.showDialogueSequence([
@@ -1775,7 +1817,7 @@
       if (this.transitioning) return;
       this.transitioning = true;
       this.progress.zoo = true;
-      this.releaseAllDirections();
+      // A transição pausa a atualização, mas não apaga os toques ativos.
       window.SofiaTransitions.zoo(() => this.loadScenario(portal.to, portal.spawn)).finally(() => {
         this.transitioning = false;
         this.showNotice("Sofia: Cheguei! Onde será que as meninas estão? Vou procurar a mesa do nosso piquenique.", 4200);
@@ -2022,39 +2064,49 @@
     overlay.classList.toggle("overlay-menu-credits", fromMenu);
     overlay.hidden = false;
     overlay.innerHTML = `
-      <div class="credits-container">
+      <div class="credits-container sofia-credits">
         <div class="credits-scroll">
-          <div class="credits-header">
+          <header class="credits-header">
+            <p class="credits-eyebrow"><span aria-hidden="true">✦</span> CRÉDITOS <span aria-hidden="true">✦</span></p>
             <h1>O CURIOSO MUNDO DE SOFIA</h1>
             <p class="credits-tagline">Uma aventura de amizade, ciência, observação e descobertas!</p>
             <p class="credits-subtitle">Construído entre diálogos, curiosidade e horas de experimentação.</p>
-          </div>
+            <div class="credits-divider" aria-hidden="true"><span>✦</span></div>
+          </header>
 
           <section class="credits-section">
             <h2>CRÉDITOS DE DESENVOLVIMENTO</h2>
-            <div class="credits-role">
-              <h3>Direção Criativa &amp; Visão Artística</h3>
-              <p>Ana Júlia Freitas<br>Levi Vieira</p>
-            </div>
-            <div class="credits-role credits-art-detail">
-              <h3>Ilustrações &amp; Sprites</h3>
-              <p>Ana Júlia Freitas</p>
-            </div>
-            <div class="credits-role">
-              <h3>Design de Jogos &amp; Mecânicas</h3>
-              <p>Levi Vieira<br>Kauã Sousa<br>Bruno Soares</p>
-            </div>
-            <div class="credits-role">
-              <h3>Programação &amp; Sistemas</h3>
-              <p>Levi Vieira<br>Kauã Sousa<br>Bruno Soares</p>
-            </div>
-            <div class="credits-role">
-              <h3>Roteiro, Narrativa &amp; Diálogos</h3>
-              <p>Samuel Ramos Costa</p>
-            </div>
-            <div class="credits-role">
-              <h3>Curadoria de Ciência &amp; Descobertas</h3>
-              <p>Equipe de Desenvolvimento <em>KABLES</em></p>
+            <div class="credits-grid">
+              <div class="credits-role credits-role-wide">
+                <span class="credits-role-icon" aria-hidden="true">✦</span>
+                <h3>Direção Criativa &amp; Visão Artística</h3>
+                <p class="credits-names"><span>Ana Júlia Freitas</span><span>Levi Vieira</span></p>
+              </div>
+              <div class="credits-role credits-art-detail">
+                <span class="credits-role-icon" aria-hidden="true">✎</span>
+                <h3>Ilustrações &amp; Sprites</h3>
+                <p class="credits-names"><span>Ana Júlia Freitas</span></p>
+              </div>
+              <div class="credits-role">
+                <span class="credits-role-icon" aria-hidden="true">✉</span>
+                <h3>Roteiro, Narrativa &amp; Diálogos</h3>
+                <p class="credits-names"><span>Samuel Ramos Costa</span></p>
+              </div>
+              <div class="credits-role">
+                <span class="credits-role-icon" aria-hidden="true">♟</span>
+                <h3>Design de Jogos &amp; Mecânicas</h3>
+                <p class="credits-names"><span>Levi Vieira</span><span>Kauã Sousa</span><span>Bruno Soares</span></p>
+              </div>
+              <div class="credits-role">
+                <span class="credits-role-icon" aria-hidden="true">⚙</span>
+                <h3>Programação &amp; Sistemas</h3>
+                <p class="credits-names"><span>Levi Vieira</span><span>Kauã Sousa</span><span>Bruno Soares</span></p>
+              </div>
+              <div class="credits-role credits-role-wide">
+                <span class="credits-role-icon" aria-hidden="true">★</span>
+                <h3>Curadoria de Ciência &amp; Descobertas</h3>
+                <p class="credits-names"><span>Equipe de Desenvolvimento <em>KABLES</em></span></p>
+              </div>
             </div>
           </section>
 
@@ -2062,27 +2114,30 @@
             <h2>AGRADECIMENTOS ESPECIAIS</h2>
             <div class="credits-thanks-highlight">
               <h3>Inspirações das Amigas de Sofia</h3>
-              <p>
-                <strong>Maria Eduarda Guimarães de Almeida:</strong> pela presença, energia e inspiração que deram vida à amizade e ao espírito companheiro na história.
-              </p>
-              <p>
-                <strong>Laysla Rodrigues Neves:</strong> pela criatividade, alegria e marca real que ajudaram a moldar a jornada compartilhada ao lado de Sofia.
-              </p>
+              <div class="credits-friend">
+                <img src="assets/sprites/dialogos/duda.png" alt="" aria-hidden="true" />
+                <p><strong>Maria Eduarda Guimarães de Almeida:</strong> pela presença, energia e inspiração que deram vida à amizade e ao espírito companheiro na história.</p>
+              </div>
+              <div class="credits-friend">
+                <img src="assets/sprites/dialogos/laysla.png" alt="" aria-hidden="true" />
+                <p><strong>Laysla Rodrigues Neves:</strong> pela criatividade, alegria e marca real que ajudaram a moldar a jornada compartilhada ao lado de Sofia.</p>
+              </div>
             </div>
-            <div class="credits-role">
+            <div class="credits-role credits-reference">
+              <span class="credits-role-icon" aria-hidden="true">☾</span>
               <h3>Referências Históricas &amp; Científicas</h3>
-              <p>
-                <strong>Caroline Herschel:</strong> astrônoma pioneira, cuja dedicação e olhar atento inspiraram o encanto por observar e compreender o céu.
-              </p>
+              <p><strong>Caroline Herschel:</strong> astrônoma pioneira, cuja dedicação e olhar atento inspiraram o encanto por observar e compreender o céu.</p>
             </div>
             <div class="credits-role credits-player-support">
-              <h3>A Quem Jogou</h3>
-              <p>
-                A você, que caminhou ao lado de Sofia até aqui: nunca duvide do valor das suas perguntas, do seu ritmo ou da sua capacidade de aprender algo novo. Mesmo os passos pequenos importam muito, continue olhando o mundo com carinho e curiosidade, porque sempre há algo bonito esperando para ser descoberto por você.
-              </p>
+              <img src="assets/sprites/dialogos/sofia.png" alt="" aria-hidden="true" />
+              <div>
+                <h3>A Quem Jogou</h3>
+                <p>A você, que caminhou ao lado de Sofia até aqui: nunca duvide do valor das suas perguntas, do seu ritmo ou da sua capacidade de aprender algo novo. Mesmo os passos pequenos importam muito, continue olhando o mundo com carinho e curiosidade, porque sempre há algo bonito esperando para ser descoberto por você.</p>
+              </div>
             </div>
           </section>
           <section class="credits-section credits-closing">
+            <div class="credits-divider" aria-hidden="true"><span>✦</span></div>
             <p>Com carinho, obrigado por fazer parte desta jornada.</p>
             <h1 class="credits-end-title">FIM</h1>
           </section>
@@ -2118,13 +2173,21 @@
       closeButton.addEventListener("click", () => closeMenuPanel("#botaoCreditos"));
     } else {
       creditsFrame = requestAnimationFrame(checkCreditsPosition);
-      overlay.querySelector("#fecharCreditos").addEventListener("click", async () => {
-        if (window.SofiaTransitions.busy) return;
+      const finalButton = overlay.querySelector("#fecharCreditos");
+      finalButton.addEventListener("click", async () => {
+        if (finalButton.disabled || window.SofiaTransitions.busy) return;
+        finalButton.disabled = true;
         if (creditsFrame !== null) cancelAnimationFrame(creditsFrame);
         window.SofiaTransitions.lock();
-        await window.SofiaTransitions.fade(overlay, 1, 0, 1800);
-        // Recarrega o documento para limpar a instância Phaser, missões e diálogos.
-        // O menu inicial volta a oferecer uma nova aventura, sem progresso anterior.
+        releaseMobileDirections();
+        // Esconde o cenário ANTES de qualquer animação de saída.
+        getElement("#container-jogo").classList.add("aguardando-inicio");
+        const menu = getElement("#telaInicial");
+        menu.style.display = "";
+        menu.inert = true;
+        getElement("#botaoIniciar").innerHTML = 'JOGAR <span aria-hidden="true">▶</span>';
+        // Revela somente o menu; recarregar reinicia integralmente o progresso.
+        await window.SofiaTransitions.fade(overlay, 1, 0, 650);
         window.location.reload();
       });
     }
@@ -2159,36 +2222,54 @@
     overlay.classList.add("overlay-menu-credits", "overlay-menu-about");
     overlay.hidden = false;
     overlay.innerHTML = `
-      <section class="credits-container about-menu-content" aria-label="Sobre o Projeto Lunetas">
+      <section class="credits-container about-menu-content sofia-about" aria-label="Sobre o Projeto Lunetas">
           <div class="about-copy">
-            <p class="about-eyebrow">SOBRE NÓS</p>
-            <h1>Projeto Lunetas</h1>
-            <h2>Empoderamento de meninas nas áreas STEM</h2>
+            <header class="about-hero">
+              <img class="about-logo" src="assets/menu/lunetas.png" alt="Logo do Projeto Lunetas" />
+              <div class="about-hero-text">
+                <p class="about-eyebrow"><span aria-hidden="true">✦</span> SOBRE NÓS <span aria-hidden="true">✦</span></p>
+                <h1>Projeto Lunetas</h1>
+                <h2>Empoderamento de meninas nas áreas STEM</h2>
+              </div>
+            </header>
 
-            <p>
-              <strong>Projeto de Extensão da UFC – Profa. Gisele S. Lopes,
-              em colaboração com o Projeto Lunetas (CNPq).</strong>
-            </p>
+            <div class="about-badge">
+              <span class="about-badge-tag">EXTENSÃO</span>
+              <p>
+                <strong>Projeto de Extensão da UFC – Profa. Gisele S. Lopes,
+                em colaboração com o Projeto Lunetas (CNPq).</strong>
+              </p>
+            </div>
 
-            <p>
-              Por meio de experiências educativas, criativas e acolhedoras,
-              o projeto busca despertar a curiosidade científica, combater
-              estereótipos de gênero e incentivar meninas a reconhecerem
-              seu potencial para explorar, produzir e transformar conhecimento.
-            </p>
+            <article class="about-block">
+              <h3><span aria-hidden="true">✦</span> Nossa missão</h3>
+              <p>
+                Por meio de experiências educativas, criativas e acolhedoras,
+                o projeto busca despertar a curiosidade científica, combater
+                estereótipos de gênero e incentivar meninas a reconhecerem
+                seu potencial para explorar, produzir e transformar conhecimento.
+              </p>
+            </article>
 
-            <p>
-              Nesse contexto, <strong>O Curioso Mundo de Sofia</strong> surge
-              como uma iniciativa educativa que aproxima esses objetivos
-              do universo infantojuvenil, utilizando tecnologia, ludicidade
-              e aprendizagem interativa para estimular o interesse pela ciência.
-            </p>
+            <article class="about-block about-block-game">
+              <h3><span aria-hidden="true">✦</span> O jogo</h3>
+              <p>
+                Nesse contexto, <strong>O Curioso Mundo de Sofia</strong> surge
+                como uma iniciativa educativa que aproxima esses objetivos
+                do universo infantojuvenil, utilizando tecnologia, ludicidade
+                e aprendizagem interativa para estimular o interesse pela ciência.
+              </p>
+            </article>
 
-            <p class="about-closing">
+            <ul class="about-verbs" aria-label="Nossos valores">
+              <li>Explorar</li><li>Descobrir</li><li>Criar</li><li>Transformar</li>
+            </ul>
+
+            <blockquote class="about-closing">
               Acreditamos que a curiosidade não tem gênero e que toda menina
               deve ter a oportunidade de <strong>explorar, descobrir, criar
               e transformar o mundo por meio do conhecimento.</strong>
-            </p>
+            </blockquote>
           </div>
       </section>
       <button id="fecharSobre" class="menu-panel-close" type="button" aria-label="Fechar sobre nós">X</button>
@@ -2240,6 +2321,7 @@
     mode = enabled ? "mobile" : "pc";
     getElement("#controlesMobile").style.display = enabled ? "block" : "none";
     getElement("#trocarModo").textContent = enabled ? "Modo: Mobile" : "Modo: PC";
+    getElement("#dialogoContinuar").firstChild.textContent = enabled ? "Toque em " : "Pressione ";
     getElement("#container-jogo").classList.toggle("modo-mobile", enabled);
     releaseMobileDirections();
     updateOrientationNotice();
