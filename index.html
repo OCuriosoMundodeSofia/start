@@ -81,7 +81,10 @@
     preload="auto"></video>
 
   <main id="container-jogo" class="aguardando-inicio">
-    <button id="trocarModo" type="button">Modo: PC</button>
+    <div class="game-hud-actions" role="group" aria-label="Opções do jogo">
+      <button id="voltarMenu" type="button" aria-label="Pausar e voltar ao menu">☰ MENU</button>
+      <button id="trocarModo" type="button">Modo: PC</button>
+    </div>
     <div id="interface-jogo" aria-label="Informações do jogo">
       <div id="game-host" aria-label="Área de jogo do Curioso Mundo de Sofia">
         <div id="label-cenario" aria-live="polite">O Curioso Mundo de Sofia</div>
@@ -101,7 +104,7 @@
             </div>
             <div class="dialogo-corpo">
               <p id="dialogoTexto" aria-live="polite"></p>
-              <span id="dialogoContinuar">Pressione E para continuar <span aria-hidden="true">▶</span></span>
+              <span id="dialogoContinuar">Pressione <kbd>E</kbd> para continuar <span aria-hidden="true">▶</span></span>
             </div>
           </section>
         </div>
@@ -138,6 +141,9 @@
     <span class="cometa-particula particula-2"></span>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="transitions.js"></script>
+  <script src="minigame-ui.js"></script>
   <script src="minigame1.js"></script>
   <script src="minigame2.js"></script>
   <script src="minigame3.js"></script>

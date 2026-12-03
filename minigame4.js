@@ -45,6 +45,7 @@
             for (const [key, path] of Object.values(ASSETS)) if (!this.textures.exists(key)) this.load.image(key, path);
         }
         create() {
+            this.input.enabled = true;
             this.cameras.main.setZoom(window.ZOO_RENDER_SCALE || 1).centerOn(W / 2, H / 2);
             this.add.rectangle(W / 2, H / 2, W - 28, H - 28, C.blue).setStrokeStyle(4, C.white);
             this.add.rectangle(W / 2, H / 2, W - 44, H - 44, C.purple, .65).setStrokeStyle(2, C.pink);
@@ -57,7 +58,7 @@
         clear() { for (const obj of this.items) obj.destroy(); this.items = []; }
         text(x, y, value, size = 12, font = "DM Sans", color = "#FFFFFF", width = 420, permanent = false) {
             const resolution = Math.min(4, Math.max(2, Math.ceil(this.scale.displaySize.width / W * (window.devicePixelRatio || 1))));
-            const t = this.add.text(x, y, value, { fontFamily: font, fontSize: `${size}px`, color, align: "center", wordWrap: { width }, lineSpacing: 3 }).setOrigin(.5).setResolution(resolution);
+            const t = this.add.text(x, y, value, window.SofiaMiniUI.style({ fontFamily: font, fontSize: `${size}px`, color, align: "center", wordWrap: { width }, lineSpacing: 3 })).setOrigin(.5).setResolution(resolution);
             t.texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
             return permanent ? t : this.keep(t);
         }
@@ -118,8 +119,12 @@
             this.text(272, 178, "Você concluiu o desafio!\n\nAgora você conhece um pouco mais sobre os animais vertebrados.", 15, "DM Sans", "#FFFFFF", 380);
             this.button(272, 319, "CONTINUAR", 160, 42, () => this.close(true));
         }
-        close(completed) { if (this.closing) return; this.closing = true; this.game.events.emit("minigame:closed", "animals", completed); this.scene.stop(); this.scene.resume("MainScene"); }
+        close(completed) { if (this.closing || window.SofiaTransitions.busy) return; this.closing = true; this.input.enabled = false;
+            window.SofiaTransitions.minigame(this, () => {
+                this.game.events.emit("minigame:closed", "animals", completed); this.scene.stop(); this.scene.resume("MainScene");
+            }); }
     }
+    window.SofiaMiniUI.install(AnimalsScene, ['showMenu', 'showInstructions', 'showQuestion', 'showFeedback', 'showFinal']);
     window.MINIGAME_SCENES = window.MINIGAME_SCENES || [];
     if (!window.MINIGAME_SCENES.some(item => item.id === "animals")) window.MINIGAME_SCENES.push({ id: "animals", key: "Animals_Menu", scene: AnimalsScene });
 })();

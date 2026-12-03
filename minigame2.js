@@ -9,7 +9,7 @@
     const VIEW_HEIGHT = 12 * 32;
     const COLORS = {
         blue: 0x2D3A9F,
-        darkBlue: 0x1B225E,
+        darkBlue: 0x24316F,
         purple: 0x8E44AD,
         darkPurple: 0x4A2066,
         pink: 0xFFB7B2,
@@ -192,7 +192,7 @@
         makeText(x, y, content, style) {
             const scale = (this.scale.displaySize.width / VIEW_WIDTH) * (window.devicePixelRatio || 1);
             const resolution = Math.min(4, Math.max(2, Math.ceil(scale)));
-            const text = this.add.text(x, y, content, style).setResolution(resolution);
+            const text = this.add.text(x, y, content, window.SofiaMiniUI.style(style)).setResolution(resolution);
             text.texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
             return text;
         }
@@ -238,6 +238,7 @@
         }
 
         create() {
+            this.input.enabled = true;
             const { title = "Escolha do Look" } = this.dataForMinigame;
 
             const renderScale = window.ZOO_RENDER_SCALE || 1;
@@ -455,7 +456,7 @@
                     const spriteInfo = CLOTHES_SPRITES[cat.id][colorId];
                     const palette = COLOR_PALETTE[colorId];
 
-                    const bg = this.add.rectangle(0, 0, cardW, cardH, 0x262F73, 0.95)
+                    const bg = this.add.rectangle(0, 0, cardW, cardH, 0x24316F, 0.95)
                         .setStrokeStyle(2, COLORS.white, 0.45);
 
                     const iconSize = cat.id === "calca" ? 48 : (cat.id === "calcado" ? 44 : 36);
@@ -604,7 +605,7 @@
                     if (isSelected) {
                         bg.setFillStyle(0x4E3299, 1).setStrokeStyle(2.5, COLORS.gold, 1);
                     } else {
-                        bg.setFillStyle(0x262F73, 0.95).setStrokeStyle(1.5, COLORS.white, 0.4);
+                        bg.setFillStyle(0x24316F, 0.95).setStrokeStyle(1.5, COLORS.white, 0.4);
                     }
                 }
             }
@@ -852,14 +853,18 @@
         }
 
         close(completed) {
-            if (this.closing) return;
+            if (this.closing || window.SofiaTransitions.busy) return;
             this.closing = true;
-            this.game.events.emit("minigame:closed", this.dataForMinigame.minigameId, completed);
+            this.input.enabled = false;
+            window.SofiaTransitions.minigame(this, () => {
+                this.game.events.emit("minigame:closed", this.dataForMinigame.minigameId, completed);
             this.scene.stop();
             this.scene.resume("MainScene");
+            });
         }
     }
 
+    window.SofiaMiniUI.install(Minigame2Scene, []);
     window.MINIGAME_SCENES = window.MINIGAME_SCENES || [];
     window.MINIGAME_SCENES.push({ id: "look", key: SCENE_KEY, scene: Minigame2Scene });
 })();

@@ -18,7 +18,7 @@
     };
 
     const BUTTON_KEY = "mixtures_botao";
-    const BUTTON_PATH = "assets/sprites/mixtures/botao.png";
+    const BUTTON_PATH = "assets/sprites/puzzle/botao.png";
     const BUTTON_SLICE = 9;
     const BUTTON_TEXT_COLOR = "#3B0050";
 
@@ -72,6 +72,7 @@
         }
 
         create() {
+            this.input.enabled = true;
             const renderScale = window.ZOO_RENDER_SCALE || 1;
             this.cameras.main.setZoom(renderScale).centerOn(VIEW_WIDTH / 2, VIEW_HEIGHT / 2);
 
@@ -139,13 +140,13 @@
             const resolution = Math.min(4, Math.max(2,
                 Math.ceil(displayScale * (window.devicePixelRatio || 1))));
 
-            const text = this.add.text(x, y, content, {
+            const text = this.add.text(x, y, content, window.SofiaMiniUI.style({
                 fontFamily: FONT_TEXT2,
                 fontSize: "12px",
                 color: "#FFFFFF",
                 align: "center",
                 ...style
-            }).setOrigin(0.5).setResolution(resolution);
+            })).setOrigin(0.5).setResolution(resolution);
 
             text.texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
 
@@ -392,14 +393,18 @@
         }
 
         close(completed) {
-            if (this.closing) return;
+            if (this.closing || window.SofiaTransitions.busy) return;
             this.closing = true;
-            this.game.events.emit("minigame:closed", "mixtures", completed);
+            this.input.enabled = false;
+            window.SofiaTransitions.minigame(this, () => {
+                this.game.events.emit("minigame:closed", "mixtures", completed);
             this.scene.stop();
             this.scene.resume("MainScene");
+            });
         }
     }
 
+    window.SofiaMiniUI.install(MixturesScene, ['showInstructions', 'showQuestion', 'showFeedback', 'showResult']);
     window.MINIGAME_SCENES = window.MINIGAME_SCENES || [];
     const alreadyRegistered = window.MINIGAME_SCENES.some((item) => item.id === "mixtures");
     if (!alreadyRegistered) {

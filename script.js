@@ -454,10 +454,10 @@
         object("obj_chair_right", 7.6, 3.9, 2, 1, { solid: true, collision: [0.4, 0.6, 0.05, 0.1] }),
         object("obj_sandwich_station", 7.25, 1.6, 3, 2, {
           solid: true,
-          collision: [-0.7, 0, 2, 0.5],
+          collision: [-0.7, 0, 2, 1],
           action: "sandwiches",
           label: "Preparar os sanduíches",
-          interactionRadius: 0.2,
+          interactionRadius: 0.5,
           visualWidth: 80
         }),
         object("obj_hutch", 7.5, 6, 2, 3, { solid: true, collision: [-0.1, 0.4, 1.4, 0.5], depthOffset: 3, visualWidth: 65 }),
@@ -806,13 +806,14 @@
     }
 
     update(_time, delta) {
+      if (window.SofiaTransitions.busy) return;
       if (this.dialogueOpen) {
         if (this.dialogueVisible && Phaser.Input.Keyboard.JustDown(this.keys.interact)) {
           this.closeDialogue();
         }
         return;
       }
-      if (this.minigameOpen || this.transitioning) return;
+      if (this.minigameOpen || this.transitioning || window.SofiaTransitions.busy) return;
 
       if (!this.interactionAnimating) {
         this.movePlayer(Math.min(delta, 50) / 1000);
@@ -1056,7 +1057,9 @@
         return;
       }
 
+      this.releaseAllDirections();
       this.currentMapId = mapId;
+      document.body.dataset.scenario = mapId;
       for (const [id, scenarioView] of this.scenarioViews.entries()) {
         const active = id === mapId;
         scenarioView.background.setVisible(active);
@@ -1363,7 +1366,7 @@
 
       const speaker = line.speaker || "Sofia";
       if (this.dialogueText) {
-        this.dialogueText.textContent = `${speaker}: ${line.text}`;
+        setDialogueText(`${speaker}: ${line.text}`);
         this.dialogueText.scrollTop = 0;
       }
       this.setDialoguePortrait(speaker, line.portrait);
@@ -1385,7 +1388,7 @@
       this.releaseAllDirections();
 
       if (this.dialogueText) {
-        this.dialogueText.textContent = this.noticeMessage;
+        setDialogueText(this.noticeMessage);
         this.dialogueText.scrollTop = 0;
       }
 
@@ -1398,7 +1401,7 @@
       document.body.classList.add("dialogo-aberto");
     }
 
-    closeDialogue() {
+    async closeDialogue() {
       if (!this.dialogueVisible) return;
 
       // Enquanto restarem falas, E avança sem liberar a movimentação.
@@ -1412,11 +1415,13 @@
       this.dialogueSequence = null;
       this.dialogueIndex = 0;
       this.dialogueVisible = false;
-      this.dialogueOpen = false;
       if (this.dialogueOverlay) {
+        const panel = this.dialogueOverlay.querySelector(".dialogo-painel");
+        if (panel) { await window.SofiaTransitions.fade(panel, 1, 0, 350); panel.style.opacity = ""; }
         this.dialogueOverlay.hidden = true;
         this.dialogueOverlay.setAttribute("aria-hidden", "true");
       }
+      this.dialogueOpen = false;
       document.body.classList.remove("dialogo-aberto");
       this.releaseAllDirections();
       if (typeof onComplete === "function") onComplete();
@@ -1455,7 +1460,7 @@
         if (this.dialogueVisible) this.closeDialogue();
         return;
       }
-      if (this.minigameOpen || this.transitioning) return;
+      if (this.minigameOpen || this.transitioning || window.SofiaTransitions.busy) return;
       const target = this.getNearbyTarget();
       if (!target) return;
 
@@ -1610,10 +1615,7 @@
       document.body.classList.add("em-minigame");
       const custom = (window.MINIGAME_SCENES || []).find((m) => m.id === minigameId);
       this.scene.launch(custom ? custom.key : "MiniGameScene", { minigameId, ...data });
-      // A cena principal, pausada, ainda seria desenhada atrás do minigame.
-      // Ocultá-la permite que as partes não preenchidas do canvas revelem
-      // o mesmo degradê azul/roxo usado no restante da página.
-      this.scene.setVisible(false);
+      // O cenário pausado permanece atrás do popup, sem saltos de fundo.
       this.scene.pause();
     }
 
@@ -1773,14 +1775,10 @@
       if (this.transitioning) return;
       this.transitioning = true;
       this.progress.zoo = true;
-      this.cameras.main.fadeOut(450, 45, 58, 159);
-      this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-        this.loadScenario(portal.to, portal.spawn);
-        this.cameras.main.fadeIn(600, 45, 58, 159);
-        this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE, () => {
-          this.transitioning = false;
-          this.showNotice("Sofia: Cheguei! Onde será que as meninas estão? Vou procurar a mesa do nosso piquenique.", 4200);
-        });
+      this.releaseAllDirections();
+      window.SofiaTransitions.zoo(() => this.loadScenario(portal.to, portal.spawn)).finally(() => {
+        this.transitioning = false;
+        this.showNotice("Sofia: Cheguei! Onde será que as meninas estão? Vou procurar a mesa do nosso piquenique.", 4200);
       });
     }
 
@@ -1799,7 +1797,7 @@
     }
 
     releaseAllDirections() {
-      for (const key of Object.keys(mobileDirections)) mobileDirections[key] = false;
+      releaseMobileDirections();
     }
   }
 
@@ -1825,7 +1823,7 @@
 
       this.add.text(VIEW_WIDTH / 2, 70, title, {
         fontFamily: '"Alagard", monospace',
-        fontSize: "23px",
+        fontSize: "18px",
         color: "#FFFFFF",
         align: "center",
         wordWrap: { width: VIEW_WIDTH - 70 }
@@ -1833,10 +1831,10 @@
 
       this.add.text(VIEW_WIDTH / 2, 165, `${description}\n\n`, {
         fontFamily: '"DM Sans", sans-serif',
-        fontSize: "11px",
+        fontSize: "13px",
         color: "#FFFFFF",
         align: "center",
-        lineSpacing: 7,
+        lineSpacing: 4,
         wordWrap: { width: VIEW_WIDTH - 90 }
       }).setOrigin(0.5);
 
@@ -1863,11 +1861,18 @@
     }
 
     close() {
-      this.game.events.emit("minigame:closed", this.dataForMinigame.minigameId);
-      this.scene.stop();
-      this.scene.resume("MainScene");
+      if (this.closing || window.SofiaTransitions.busy) return;
+      this.closing = true;
+      this.input.enabled = false;
+      window.SofiaTransitions.minigame(this, () => {
+        this.game.events.emit("minigame:closed", this.dataForMinigame.minigameId);
+        this.scene.stop();
+        this.scene.resume("MainScene");
+      });
     }
   }
+
+  window.SofiaMiniUI.install(MiniGameScene);
 
   // ============================================================
   // 6. CONTROLES HTML: TELA INICIAL, MODO MOBILE E ORIENTAÇÃO
@@ -1877,18 +1882,99 @@
   let orientationLockRequested = false;
 
   const getElement = (selector) => document.querySelector(selector);
+  // Mede a linha na fonte e na largura efetivamente disponíveis.
+  const dialogueMeasure = document.createElement("canvas").getContext("2d");
+  function wrapDialogue(value, element) {
+    const style = getComputedStyle(element);
+    const width = element.clientWidth - parseFloat(style.paddingLeft || 0)
+      - parseFloat(style.paddingRight || 0) - 3;
+    if (width <= 0 || !dialogueMeasure) return String(value);
+    dialogueMeasure.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    return String(value).split(/\r?\n/).map(paragraph => {
+      const words = paragraph.trim().split(/\s+/).filter(Boolean);
+      const rows = [];
+      let row = [];
+      for (const word of words) {
+        const next = [...row, word];
+        if (row.length && (next.length > 9 || dialogueMeasure.measureText(next.join(" ")).width > width)) {
+          rows.push(row.join(" "));
+          row = [word];
+        } else row = next;
+      }
+      if (row.length) rows.push(row.join(" "));
+      return rows.join("\n");
+    }).join("\n");
+  }
+  const dialogueElement = getElement("#dialogoTexto");
+  let rawDialogue = "";
+  function reflowDialogue() {
+    if (!dialogueElement || !dialogueElement.clientWidth) return;
+    const text = wrapDialogue(rawDialogue, dialogueElement);
+    if (dialogueElement.textContent !== text) dialogueElement.textContent = text;
+  }
+  function setDialogueText(value) {
+    rawDialogue = String(value).replace(/(?<!\n)\r?\n(?!\n)/g, " ");
+    dialogueElement.textContent = rawDialogue;
+    requestAnimationFrame(reflowDialogue);
+  }
+  if (dialogueElement && window.ResizeObserver) {
+    const observer = new ResizeObserver(reflowDialogue);
+    observer.observe(dialogueElement);
+  }
+  window.addEventListener("resize", reflowDialogue);
+  document.fonts?.ready.then(reflowDialogue);
+  let menuPaused = false;
+  getElement("#voltarMenu").addEventListener("click", () => {
+    const scene = window.ZooMainScene;
+    if (!scene || menuPaused || scene.transitioning || scene.minigameOpen || scene.interactionAnimating || window.SofiaTransitions.busy) return;
+    menuPaused = true;
+    releaseMobileDirections(); heldDirections.clear();
+    scene.input.keyboard?.resetKeys?.();
+    scene.scene.pause();
+    const menu = getElement("#telaInicial");
+    window.SofiaTransitions.star(() => {
+      getElement("#container-jogo").classList.add("aguardando-inicio");
+      menu.style.display = ""; menu.inert = false;
+      menu.querySelectorAll("button").forEach(b => b.disabled = false);
+      getElement("#botaoIniciar").textContent = "CONTINUAR ▶";
+    });
+  });
 
   // Vídeos dentro da página, inclusive no Safari do iPhone.
   function playInlineCutscene(video, onComplete) {
     if (!video) { onComplete(); return; }
     let finished = false;
-    const finish = () => {
+    const backdrop = document.createElement("div");
+    backdrop.className = "sofia-video-backdrop";
+    document.body.append(backdrop);
+    window.SofiaTransitions.lock();
+    let fadeIn = Promise.resolve();
+    let started = false;
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "sofia-video-retry";
+    retry.textContent = "TOQUE PARA CONTINUAR ▶";
+    retry.hidden = true;
+    document.body.append(retry);
+    const beginFade = () => {
+      if (started || finished) return;
+      started = true; retry.hidden = true;
+      fadeIn = window.SofiaTransitions.fade(video, 0, 1, 2200);
+    };
+    video.addEventListener("playing", beginFade);
+    const finish = async () => {
       if (finished) return;
       finished = true;
+      retry.remove();
+      video.removeEventListener("playing", beginFade);
       video.removeEventListener("ended", finish);
       video.removeEventListener("error", finish);
+      await fadeIn;
+      await window.SofiaTransitions.fade(video, Number(video.style.opacity || 1), 0, 2200);
       video.pause();
       video.style.display = "none";
+      backdrop.remove();
+      window.SofiaTransitions.unlock();
       onComplete();
     };
     video.controls = false;
@@ -1899,17 +1985,23 @@
     video.loop = false;
     video.addEventListener("ended", finish);
     video.addEventListener("error", finish);
+    video.style.opacity = "0";
     video.style.display = "block";
+    video.muted = false;
     try { video.currentTime = 0; } catch (_) { }
-    // Se o navegador bloquear áudio sem gesto, tenta reprodução silenciosa.
-    const play = () => Promise.resolve(video.play());
-    try {
-      play().catch(() => {
-        if (finished) return;
-        video.muted = true;
-        return play().catch(finish);
-      });
-    } catch (_) { finish(); }
+    // Safari pode exigir um novo gesto depois de uma transição ou diálogo.
+    // Não descarta o áudio: oferece um botão real para autorizar a reprodução.
+    const play = () => {
+      if (finished) return;
+      retry.hidden = true;
+      try {
+        Promise.resolve(video.play()).catch(() => {
+          if (!finished) retry.hidden = false;
+        });
+      } catch (_) { if (!finished) retry.hidden = false; }
+    };
+    retry.addEventListener("click", play);
+    play();
   }
 
   // O fundo do menu é uma imagem animada, sem elemento de mídia ou autoplay.
@@ -1925,8 +2017,9 @@
   // Usada tanto pelo botão do menu quanto pelo final do jogo.
   function showCreditsScreen(fromMenu = true) {
     const overlay = getElement("#endingOverlay");
-    if (!overlay) return;
-    overlay.classList.remove("overlay-about");
+    if (!overlay || (fromMenu && window.SofiaTransitions.busy)) return;
+    overlay.classList.remove("overlay-about", "overlay-menu-about");
+    overlay.classList.toggle("overlay-menu-credits", fromMenu);
     overlay.hidden = false;
     overlay.innerHTML = `
       <div class="credits-container">
@@ -1995,7 +2088,7 @@
           </section>
         </div>
       </div>
-      <button id="fecharCreditos" type="button">${fromMenu ? "VOLTAR AO MENU" : "SAIR PARA O MENU"}</button>
+      <button id="fecharCreditos" type="button">${fromMenu ? "X" : "VOLTAR AO MENU"}</button>
     `;
     const creditsScroll = overlay.querySelector(".credits-scroll");
     const endTitle = overlay.querySelector(".credits-end-title");
@@ -2018,69 +2111,55 @@
       creditsFrame = requestAnimationFrame(checkCreditsPosition);
     }
 
-    creditsFrame = requestAnimationFrame(checkCreditsPosition);
-
-    overlay.querySelector("#fecharCreditos").addEventListener("click", () => {
-      if (creditsFrame !== null) {
-        cancelAnimationFrame(creditsFrame);
-      }
-
-      if (fromMenu) {
-        overlay.hidden = true;
-        overlay.innerHTML = "";
-      } else {
+    if (fromMenu) {
+      const closeButton = overlay.querySelector("#fecharCreditos");
+      closeButton.setAttribute("aria-label", "Fechar créditos");
+      openMenuPanel(overlay, closeButton);
+      closeButton.addEventListener("click", () => closeMenuPanel("#botaoCreditos"));
+    } else {
+      creditsFrame = requestAnimationFrame(checkCreditsPosition);
+      overlay.querySelector("#fecharCreditos").addEventListener("click", async () => {
+        if (window.SofiaTransitions.busy) return;
+        if (creditsFrame !== null) cancelAnimationFrame(creditsFrame);
+        window.SofiaTransitions.lock();
+        await window.SofiaTransitions.fade(overlay, 1, 0, 1800);
+        // Recarrega o documento para limpar a instância Phaser, missões e diálogos.
+        // O menu inicial volta a oferecer uma nova aventura, sem progresso anterior.
         window.location.reload();
-      }
-    }, { once: true });
+      });
+    }
   }
 
-  function hideEndingOverlay() {
+  function openMenuPanel(overlay, closeButton) {
+    const menu = getElement("#telaInicial");
+    menu.inert = true;
+    menu.classList.add("menu-credits-open");
+    overlay.style.clipPath = "inset(0 0 0 100%)";
+    window.SofiaTransitions.comet(overlay).then(() => closeButton?.focus());
+  }
+
+  async function closeMenuPanel(focusSelector) {
     const overlay = getElement("#endingOverlay");
-    if (!overlay) return;
+    if (!overlay || overlay.hidden || window.SofiaTransitions.busy) return;
+    const menu = getElement("#telaInicial");
+    menu.classList.remove("menu-credits-open");
+    await window.SofiaTransitions.comet(overlay, true);
     overlay.hidden = true;
     overlay.innerHTML = "";
-    overlay.classList.remove("overlay-about");
-    getElement("#botaoSobre")?.focus();
-  }
-
-  function renderMenuOverlay(content, extraClass = "") {
-    const overlay = getElement("#endingOverlay");
-    if (!overlay) return;
-    overlay.hidden = false;
-    overlay.className = extraClass ? extraClass : "";
-    overlay.innerHTML = content;
-
-    const closeButtons = overlay.querySelectorAll("[data-close-overlay]");
-    closeButtons.forEach((button) => {
-      button.addEventListener("click", () => hideEndingOverlay(), { once: true });
-    });
+    overlay.style.clipPath = "";
+    overlay.classList.remove("overlay-menu-credits", "overlay-menu-about");
+    menu.inert = false;
+    getElement(focusSelector)?.focus();
   }
 
   function showAboutOverlay() {
-    renderMenuOverlay(`
-    <section class="info-screen about-screen ending-animate" aria-label="Sobre o Projeto Lunetas">
-      <div class="menu-background-animation" aria-hidden="true">
-        <div class="sky-stars"></div>
-        <div class="shooting-star"></div>
-        <div class="shooting-star star-2"></div>
-        <div class="shooting-star star-3"></div>
-      </div>
-
-      <div class="info-shell">
-        <article class="about-card">
-          <div class="about-media">
-            <div class="about-media-frame">
-              <img src="assets/menu/title.png" alt="Logo de O Curioso Mundo de Sofia" class="about-main-image" />
-            </div>
-            <div class="about-media-note">
-              <img src="assets/menu/lunetas.png" alt="Logo do projeto Lunetas" class="about-project-image" />
-              <div>
-                <span class="about-chip">Projeto Lunetas</span>
-                <p>Uma aventura educativa que convida meninas a explorar ciência, tecnologia e imaginação com curiosidade.</p>
-              </div>
-            </div>
-          </div>
-
+    const overlay = getElement("#endingOverlay");
+    if (!overlay || window.SofiaTransitions.busy || !overlay.hidden) return;
+    overlay.classList.remove("overlay-about");
+    overlay.classList.add("overlay-menu-credits", "overlay-menu-about");
+    overlay.hidden = false;
+    overlay.innerHTML = `
+      <section class="credits-container about-menu-content" aria-label="Sobre o Projeto Lunetas">
           <div class="about-copy">
             <p class="about-eyebrow">SOBRE NÓS</p>
             <h1>Projeto Lunetas</h1>
@@ -2101,39 +2180,32 @@
             <p>
               Nesse contexto, <strong>O Curioso Mundo de Sofia</strong> surge
               como uma iniciativa educativa que aproxima esses objetivos
-              do universo infantojuvenil, utilizando a tecnologia, a ludicidade
-              e a aprendizagem interativa para estimular o interesse pela ciência.
+              do universo infantojuvenil, utilizando tecnologia, ludicidade
+              e aprendizagem interativa para estimular o interesse pela ciência.
             </p>
-
-            <div class="about-highlights">
-              <span>Ciência</span>
-              <span>Tecnologia</span>
-              <span>Empoderamento</span>
-              <span>Representatividade</span>
-            </div>
 
             <p class="about-closing">
               Acreditamos que a curiosidade não tem gênero e que toda menina
               deve ter a oportunidade de <strong>explorar, descobrir, criar
               e transformar o mundo por meio do conhecimento.</strong>
             </p>
-
-            <div class="about-actions">
-              <button type="button" class="overlay-action-button" data-close-overlay>
-                VOLTAR AO MENU
-              </button>
-            </div>
           </div>
-        </article>
-      </div>
-    </section>
-  `, "overlay-about");
+      </section>
+      <button id="fecharSobre" class="menu-panel-close" type="button" aria-label="Fechar sobre nós">X</button>
+    `;
+    const closeButton = overlay.querySelector("#fecharSobre");
+    openMenuPanel(overlay, closeButton);
+    closeButton.addEventListener("click", () => closeMenuPanel("#botaoSobre"));
   }
 
   getElement("#botaoCreditos").addEventListener("click", () => showCreditsScreen(true));
   getElement("#botaoSobre").addEventListener("click", showAboutOverlay);
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && getElement("#endingOverlay")?.classList.contains("overlay-about")) hideEndingOverlay();
+    if (event.key !== "Escape") return;
+    const overlay = getElement("#endingOverlay");
+    if (overlay?.hidden) return;
+    if (overlay.classList.contains("overlay-menu-about")) closeMenuPanel("#botaoSobre");
+    else if (overlay.classList.contains("overlay-menu-credits")) overlay.querySelector("#fecharCreditos")?.click();
   });
 
   function setupCometCursor() {
@@ -2160,6 +2232,7 @@
   setupCometCursor();
 
   function releaseMobileDirections() {
+    heldDirections.clear();
     for (const key of Object.keys(mobileDirections)) mobileDirections[key] = false;
   }
 
@@ -2168,7 +2241,7 @@
     getElement("#controlesMobile").style.display = enabled ? "block" : "none";
     getElement("#trocarModo").textContent = enabled ? "Modo: Mobile" : "Modo: PC";
     getElement("#container-jogo").classList.toggle("modo-mobile", enabled);
-    if (!enabled) releaseMobileDirections();
+    releaseMobileDirections();
     updateOrientationNotice();
   }
 
@@ -2180,7 +2253,7 @@
     try {
       const result = orientation.lock("landscape");
       if (result && typeof result.catch === "function") {
-        result.catch(() => { });
+        result.catch(() => { orientationLockRequested = false; });
       }
       orientationLockRequested = true;
     } catch (_error) { }
@@ -2202,10 +2275,12 @@
   function updateAppHeight() {
     const height = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
     document.documentElement.style.setProperty("--app-h", `${Math.round(height)}px`);
+    requestAnimationFrame(() => { window.ZooGame?.scale?.refresh(); reflowDialogue(); });
   }
 
   function updateOrientationNotice() {
     const portrait = window.innerHeight > window.innerWidth;
+    if (portrait) releaseMobileDirections();
     const show = mode === "mobile" && portrait;
     getElement("#aviso-orientacao").style.display = show ? "flex" : "none";
     getElement("#telaInicial").style.visibility = show ? "hidden" : "";
@@ -2233,6 +2308,7 @@
         width: VIEW_WIDTH * RENDER_SCALE,
         height: VIEW_HEIGHT * RENDER_SCALE
       },
+      input: { activePointers: 3, touch: { capture: true } },
       render: { pixelArt: true, antialias: false },
       scene: [MainScene, MiniGameScene, ...(window.MINIGAME_SCENES || []).map((m) => m.scene)]
     };
@@ -2267,6 +2343,20 @@
 
   // Ponto de Pausa 1: Vídeo de introdução após clicar no botão iniciar do menu
   getElement("#botaoIniciar").addEventListener("click", async () => {
+    if (window.SofiaTransitions.busy) return;
+    if (menuPaused) {
+      const menu = getElement("#telaInicial");
+      menu.inert = true;
+      window.SofiaTransitions.star(() => {
+        menu.style.display = "none";
+        getElement("#container-jogo").classList.remove("aguardando-inicio");
+        menuPaused = false;
+        const scene = window.ZooMainScene;
+        scene?.input.keyboard?.resetKeys?.();
+        scene?.scene.resume();
+      });
+      return;
+    }
     if (gameStarted) return;
 
     if (window.location.protocol === "file:") {
@@ -2283,14 +2373,13 @@
     requestFullscreen();
 
     const telaInicial = getElement("#telaInicial");
-    telaInicial.style.transition = "opacity 0.6s ease";
-    telaInicial.style.opacity = "0";
+    telaInicial.inert = true;
+    telaInicial.querySelectorAll("button").forEach(b => b.disabled = true);
 
-    // Inicia no próprio clique para aproveitar a autorização de áudio do iOS.
-    // O GIF deixa de ser exibido quando o menu é ocultado.
-    playInlineCutscene(getElement("#introVideo"), () => {
+    // Mantém a estrela; se o Safari exigir autorização de áudio, o vídeo oferece um toque adicional.
+    window.SofiaTransitions.star(() => {
       telaInicial.style.display = "none";
-      iniciarJogoReal();
+      playInlineCutscene(getElement("#introVideo"), () => iniciarJogoReal());
     });
   });
 
@@ -2310,6 +2399,8 @@
     const direction = button.dataset.direcao;
     button.addEventListener("pointerdown", (event) => {
       event.preventDefault();
+      const scene = window.ZooMainScene;
+      if (mode !== "mobile" || menuPaused || !scene || scene.dialogueOpen || scene.transitioning || scene.minigameOpen || window.SofiaTransitions.busy || innerHeight > innerWidth) return;
       heldDirections.set(event.pointerId, direction);
       mobileDirections[direction] = true;
       try { button.setPointerCapture(event.pointerId); } catch (_) { }
@@ -2326,7 +2417,7 @@
   getElement("#botaoInteragir").addEventListener("pointerdown", (event) => {
     event.preventDefault();
     const scene = window.ZooMainScene;
-    if (!scene) return;
+    if (!scene || mode !== "mobile" || menuPaused || innerHeight > innerWidth || window.SofiaTransitions.busy) return;
     if (scene.dialogueOpen) {
       if (scene.dialogueVisible) scene.closeDialogue();
     } else if (!scene.minigameOpen && !scene.transitioning) {
@@ -2340,7 +2431,8 @@
   updateAppHeight();
   window.addEventListener("resize", updateAppHeight);
   window.addEventListener("orientationchange", () => setTimeout(updateAppHeight, 250));
-  document.addEventListener("fullscreenchange", updateAppHeight);
+  document.addEventListener("fullscreenchange", () => { updateAppHeight(); orientationLockRequested = false; requestLandscape(); });
+  document.addEventListener("webkitfullscreenchange", updateAppHeight);
   if (window.visualViewport) window.visualViewport.addEventListener("resize", updateAppHeight);
   window.addEventListener("resize", updateOrientationNotice);
   window.addEventListener("orientationchange", () => {

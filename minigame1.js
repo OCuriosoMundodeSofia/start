@@ -121,7 +121,7 @@
         makeText(x, y, content, style) {
             const scale = (this.scale.displaySize.width / VIEW_WIDTH) * (window.devicePixelRatio || 1);
             const resolution = Math.min(4, Math.max(2, Math.ceil(scale)));
-            const text = this.add.text(x, y, content, style).setResolution(resolution);
+            const text = this.add.text(x, y, content, window.SofiaMiniUI.style(style)).setResolution(resolution);
             text.texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
             return text;
         }
@@ -157,6 +157,7 @@
         }
 
         create() {
+            this.input.enabled = true;
             const { title = "Quebra-cabe\u00E7a de Caroline Herschel" } = this.dataForMinigame;
 
             const renderScale = window.ZOO_RENDER_SCALE || 1;
@@ -489,15 +490,19 @@
         }
 
         close(completed) {
-            if (this.closing) return;
+            if (this.closing || window.SofiaTransitions.busy) return;
             this.closing = true;
-            this.game.events.emit("minigame:closed", this.dataForMinigame.minigameId, completed);
+            this.input.enabled = false;
+            window.SofiaTransitions.minigame(this, () => {
+                this.game.events.emit("minigame:closed", this.dataForMinigame.minigameId, completed);
             this.scene.stop();
             this.scene.resume("MainScene");
+            });
         }
     }
 
     // registra minigame na lista
+    window.SofiaMiniUI.install(Minigame1Scene, []);
     window.MINIGAME_SCENES = window.MINIGAME_SCENES || [];
     window.MINIGAME_SCENES.push({ id: "puzzle", key: SCENE_KEY, scene: Minigame1Scene });
 })();
