@@ -516,3 +516,9 @@
   max-width: 100%;
   overflow-wrap: anywhere;
 }
+
+/* Referencias historicas: corpo alinhado como os agradecimentos das amigas. */
+#endingOverlay .sofia-credits .credits-reference > p {
+  text-align: left;
+  width: 100%;
+}

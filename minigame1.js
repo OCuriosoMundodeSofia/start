@@ -178,11 +178,11 @@
             }).setOrigin(0.5);
 
             // DM Sans para o contador de peças
-            this.progressText = this.makeText(BOARD_X + BOARD_W / 2, BOARD_Y + BOARD_H + 36, "", {
+            this.progressText = this.makeText(BOARD_X, BOARD_Y + BOARD_H + 36, "", {
                 fontFamily: FONT_TEXT2,
                 fontSize: "13px",
                 color: "#FFFFFF"
-            }).setOrigin(0.5);
+            }).setOrigin(0, 0.5);
             this.updateProgress();
 
             // botao sair X
@@ -421,60 +421,19 @@
                 duration: 450
             });
 
-            const imageY = 117;
-            this.tweens.add({
-                targets: this.finalImage,
-                x: VIEW_WIDTH / 2,
-                y: imageY,
-                scale: (1 / TEX_SCALE) * 0.68,
-                duration: 800,
-                ease: "Cubic.easeInOut"
-            });
-
-            const heading = this.makeText(VIEW_WIDTH / 2, 44, "Parab\u00E9ns!", {
-                fontFamily: FONT_TITLE,
-                fontSize: "22px",
-                color: "#FFFFFF"
-            }).setOrigin(0.5).setDepth(30).setAlpha(0);
-            this.tweens.add({ targets: heading, alpha: 1, duration: 600, delay: 500 });
-
-            // AQUI USAMOS FONT_TEXT2 (DM Sans) EXCLUSIVAMENTE PARA O TEXTO LONGO DA CURIOSIDADE
-            const style = {
-                fontFamily: FONT_TEXT2,
-                fontSize: "13px",
-                color: "#FFFFFF",
-                align: "center",
-                lineSpacing: 5,
-                wordWrap: { width: VIEW_WIDTH - 90 }
-            };
-            const probe = this.makeText(0, 0, CURIOSITY, style).setVisible(false);
-            const lines = probe.getWrappedText();
-            const lineHeight = probe.height / lines.length;
-            probe.destroy();
-
-            const startY = 180;
-            const firstDelay = 1000;
-            const step = 170;
-            let lastTween = null;
-            lines.forEach((line, i) => {
-                if (!line.trim()) return;
-                const text = this.makeText(VIEW_WIDTH / 2, startY + i * lineHeight + 8, line, style)
-                    .setOrigin(0.5, 0).setDepth(30).setAlpha(0);
-                lastTween = this.tweens.add({
-                    targets: text,
-                    alpha: 1,
-                    y: startY + i * lineHeight,
-                    duration: 450,
-                    delay: firstDelay + i * step,
-                    ease: "Sine.easeOut"
-                });
-            });
-
-            const textEnd = startY + lines.length * lineHeight;
-            const buttonY = Math.min(VIEW_HEIGHT - FRAME_INNER - 26, textEnd + 30);
+            const panel = this.add.rectangle(272, 190, 452, 210, 0x24316F, .94).setStrokeStyle(2, COLORS.pink).setDepth(19);
+            this.add.rectangle(131, 190, 144, 176, 0x160B30).setStrokeStyle(1, COLORS.pink).setDepth(19);
+            this.tweens.add({ targets: this.finalImage, x: 131, y: 190, scale: (1 / TEX_SCALE) * .48, duration: 800, ease: "Cubic.easeInOut" });
+            const heading = this.makeText(272, 49, "Parabéns!", {fontFamily:FONT_TITLE,fontSize:"22px",color:"#FFFFFF"}).setOrigin(.5).setDepth(30);
+            const label = this.makeText(220, 101, "Curiosidade científica", {fontFamily:FONT_TITLE,fontSize:"14px",color:"#FFD166"}).setOrigin(0,0).setDepth(30);
+            const text = this.makeText(220, 128, CURIOSITY, {fontFamily:FONT_TEXT2,fontSize:"12px",color:"#FFFFFF",align:"left",lineSpacing:2,wordWrap:{width:264}}).setOrigin(0,0).setDepth(30).setAlpha(0);
+            if (text.height > 158) text.setScale(158/text.height);
+            const lastTween = this.tweens.add({targets:text,alpha:1,duration:500,delay:800});
+            const buttonY = 330, firstDelay = 800;
             const showButton = () => {
                 const next = this.makeButton(VIEW_WIDTH / 2, buttonY, "CONTINUAR", {
-                    height: 40,
+                    width: 160,
+                    height: 42,
                     fontSize: "14px",
                     onClick: () => this.close(true)
                 }).setDepth(30).setAlpha(0);

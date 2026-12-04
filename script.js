@@ -280,7 +280,7 @@
       ],
       objects: [
         object("obj_space_poster", 1.5, 0.7, 2, 1, { depthOffset: 20 }),
-        object("obj_space_poster_2", 5.5, 0.73, 2, 1, { depthOffset: 20, action: "extraAstronomia", label: "Observar o pôster espacial", interactionRadius: 44 }),
+        object("obj_space_poster_2", 5.5, 0.73, 2, 1, { depthOffset: 20 }),
         object("obj_desk", 3.5, 1.4, 2, 1, {
           solid: true,
           collision: [0.08, 0.2, 0.84, 0.72],
@@ -291,7 +291,7 @@
         }),
         object("obj_door_open_front", 4, 7, 1, 1, { depthOffset: 3 }),
         object("obj_cat_decoration", 0.8, 5.5, 1, 1, { depthOffset: 20, visualWidth: 20 }),
-        object("obj_books", 7.2, 5, 1, 1, { depthOffset: 20, visualWidth: 20, solid: true, collision: [0.15, 0.12, 0.75, 0.85], action: "extraComputacao", label: "Explorar os livros", interactionRadius: 18 }),
+        object("obj_books", 7.2, 5, 1, 1, { depthOffset: 20, visualWidth: 20, solid: true, collision: [0.15, 0.12, 0.75, 0.85] }),
         object("obj_bed", 1.5, 2.2, 2, 2, { solid: true, collision: [0.14, 0.02, 1.1, 0.7], visualWidth: 50 }),
         object("obj_wardrobe", 7, 1.6, 2, 2, {
           solid: true,
@@ -403,7 +403,7 @@
         object("obj_armchair", 1, 3.4, 1, 1, { solid: true, collision: [-0.3, 0.1, 1.1, 0.7] }),
         object("obj_portrait", 5.4, 0.8, 2, 1, { depthOffset: 20, visualWidth: 20 }),
         object("obj_tv", 3, 6, 2, 1, { solid: true, collision: [-0.3, 0.1, 1.55, 0.7], visualWidth: 60 }),
-        object("obj_living_room_table", 9, 1.7, 1, 1, { depthOffset: 3, solid: true, collision: [0.17, 0.1, 0.55, 0.7], action: "extraEngenharia", label: "Examinar a mesinha", interactionRadius: 18 }),
+        object("obj_living_room_table", 9, 1.7, 1, 1, { depthOffset: 3, solid: true, collision: [0.17, 0.1, 0.55, 0.7] }),
         object("obj_door_closed_front", 7, 8, 1, 1, { solid: true, collision: [-0.3, 0.9, 1.1, 0.7] })
       ]
     },
@@ -454,7 +454,7 @@
         object("obj_chair_right", 7.6, 3.9, 2, 1, { solid: true, collision: [0.4, 0.6, 0.05, 0.1] }),
         object("obj_sandwich_station", 7.25, 1.6, 3, 2, {
           solid: true,
-          collision: [-0.7, 0, 2, 1],
+          collision: [-0.7, 0, 2, 0.6],
           action: "sandwiches",
           label: "Preparar os sanduíches",
           interactionRadius: 0.5,
@@ -479,7 +479,7 @@
       objects: [
         object("obj_tree", 1.4, 1, 2, 3, { solid: true, collision: [0.18, 0.48, 0.64, 0.45], visualWidth: 60 }),
         object("obj_tree", 6.6, 1, 2, 3, { solid: true, collision: [0.18, 0.48, 0.64, 0.45], visualWidth: 60 }),
-        object("obj_tree", 27, 1, 2, 3, { solid: true, collision: [0.18, 0.48, 0.64, 0.45], visualWidth: 60, action: "extraEcologia", label: "Observar a árvore", interactionRadius: 18 }),
+        object("obj_tree", 27, 1, 2, 3, { solid: true, collision: [0.18, 0.48, 0.64, 0.45], visualWidth: 60 }),
         object("obj_tree", 7, 6, 2, 3, { solid: true, collision: [0.18, 0.48, 0.64, 0.45], visualWidth: 60 }),
         object("obj_tree", 19, 9, 2, 3, { solid: true, collision: [0.18, 0.48, 0.64, 0.45], visualWidth: 60 }),
         object("obj_tree", 6, 17, 2, 3, { solid: true, collision: [0.18, 0.48, 0.64, 0.45], visualWidth: 60 }),
@@ -496,16 +496,16 @@
         object("obj_bench_zoo1", 7.2, 10.1, 1, 1, {
           solid: true, collision: [0.04, 0.50, 0.92, 0.43],
           action: "mixtures", label: "Estudar as misturas com as amigas",
-          interactionRadius: 18, depthOffset: 1, visualWidth: 40
+          interactionRadius: 22, depthOffset: 1, visualWidth: 40
         }),
         object("obj_seat_duda", 8.3, 10, 1, 1, {
           solid: true, collision: [0.1, 0.5, 0.2, 0.18], visualWidth: 45
         }),
-        object("obj_seat_horizontal", 7.2, 10.5, 1, 1, {
+        object("obj_seat_horizontal", 7.2, 10.5, 1.5, 1, {
           solid: true, collision: [0.22, 0.3, 0.66, 0.28], visualWidth: 45
         }),
-        object("obj_seat_horizontal", 7.2, 9, 1, 1, {
-          solid: true, collision: [0.04, 0.65, 0.5, 0.41], visualWidth: 45
+        object("obj_seat_horizontal", 7.2, 9, 1.5, 1, {
+          solid: true, collision: [0.04, 0.65, 0.66, 0.41], visualWidth: 45
         }),
 
         // Mesa superior: Carl e Ellie — Referência a Up.
@@ -1284,7 +1284,6 @@
       const py = this.playerState.y + this.playerState.height / 2;
       let best = null;
       let bestDistance = Infinity;
-      let bestOptional = null;
 
       for (const item of this.objectInstances) {
         if (item.mapId !== this.currentMapId || !item.definition.action) continue;
@@ -1315,19 +1314,12 @@
             if (item.definition.action === "mixtures") radius = Math.max(radius, 48);
           }
         }
-        if (item.definition.action.startsWith("extra")) {
-          if (mode === "mobile") radius = Math.max(radius, 28);
-          if (distance <= radius && (!bestOptional || distance < bestOptional.distance)) {
-            bestOptional = { type: "object", action: item.definition.action, label: item.definition.label, distance };
-          }
-          continue;
-        }
         if (distance <= radius && distance < bestDistance) {
           best = { type: "object", action: item.definition.action, label: item.definition.label, distance };
           bestDistance = distance;
         }
       }
-      return best || bestOptional;
+      return best;
     }
 
     updateInteractionPrompt() {
@@ -1536,32 +1528,6 @@
             break;
           }
           this.playPreMixturesCutscene();
-          break;
-        // Descobertas opcionais: não alteram missões, progresso nem desbloqueios.
-        case "extraComputacao":
-          this.showDialogueSequence([
-            { speaker: "Sofia", text: "Um livro sobre Ada Lovelace! Ela descreveu um algoritmo para uma máquina de calcular que ainda nem tinha sido construída." },
-            { speaker: "Sofia", text: "Que incrível! Programar também é imaginar soluções. Posso criar jogos, aplicativos e ferramentas que ajudem outras pessoas!" }
-          ]);
-          break;
-        case "extraAstronomia":
-          this.showDialogueSequence([
-            { speaker: "Sofia", text: "Esse pôster me lembrou de Katherine Johnson. Ela calculou trajetórias de missões espaciais usando matemática!" },
-            { speaker: "Sofia", text: "Já pensou em ajudar uma nave a chegar ao espaço? A matemática pode me levar muito longe!" }
-          ]);
-          break;
-        case "extraEngenharia":
-          this.showDialogueSequence([
-            { speaker: "Sofia", text: "Como será que essa mesa consegue sustentar tanto peso? O formato e os materiais fazem diferença." },
-            { speaker: "Sofia", text: "Engenheiras usam ciência e criatividade para projetar estruturas, máquinas e soluções. Eu adoraria inventar alguma coisa!" }
-          ]);
-          break;
-        case "extraEcologia":
-          this.showDialogueSequence([
-            { speaker: "Sofia", text: "Essa árvore abriga tantos seres vivos! Até os insetos têm um papel importante nesse ambiente." },
-            { speaker: "Sofia", text: "A cientista brasileira Bertha Lutz estudou anfíbios. Que tal observar a natureza e descobrir novas perguntas sobre ela?" },
-            { speaker: "Sofia", text: "Estudar biologia também pode ajudar a proteger os animais e seus habitats." }
-          ]);
           break;
         case "easterEgg1":
           this.showDialogueSequence([

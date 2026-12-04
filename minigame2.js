@@ -168,6 +168,10 @@
         }
 
         preload() {
+            if (!this.textures.exists("sofia-pijama0")) {
+                this.load.image("sofia-pijama0", "assets/sprites/characters/sofia/default/sofia-pijama0.png");
+            }
+
             if (!this.textures.exists(BUTTON_KEY)) {
                 this.load.image(BUTTON_KEY, BUTTON_PATH);
             }
@@ -276,36 +280,47 @@
             this.buildSelectors();
             this.buildHistoryPanel();
             this.refreshSelectionVisuals();
-            this.showInstructions();
+            this.showPresentation();
+        }
+
+        showPresentation() {
+            this.phase = "presentation";
+            const group = this.add.container(0,0).setDepth(20);
+            const card = this.add.rectangle(272,190,452,210,COLORS.darkBlue,.94).setStrokeStyle(2,COLORS.pink);
+            const head = this.makeText(64,113,"Escolha do look",{fontFamily:FONT_TITLE,fontSize:"18px",color:"#FFD166"}).setOrigin(0,0);
+            const text = this.makeText(64,150,"Escolha uma camisa, uma calça e um calçado para montar o look da Sofia.",{fontFamily:FONT_TEXT2,fontSize:"13px",align:"left",wordWrap:{width:260},lineSpacing:4}).setOrigin(0,0);
+            const pic = this.add.image(407, 177, "sofia-pijama0").setDisplaySize(135, 135);
+            const button=this.makeButton(272,330,"CONTINUAR",{width:160,height:42,onClick:()=>{group.destroy(true);this.showInstructions();}});
+            group.add([card,head,text,pic,button]);
         }
 
         showInstructions() {
             this.phase = "instructions";
             this.instructionsContainer = this.add.container(0, 0).setDepth(20);
 
-            const card = this.add.rectangle(VIEW_WIDTH / 2, 195, 430, 194, COLORS.darkBlue, 0.9)
+            const card = this.add.rectangle(VIEW_WIDTH / 2, 195, 452, 214, COLORS.darkBlue, 0.9)
                 .setStrokeStyle(2, COLORS.pink);
 
-            const heading = this.makeText(VIEW_WIDTH / 2, 116, "Como jogar", {
+            const heading = this.makeText(64, 102, "Como jogar", {
                 fontFamily: FONT_TITLE,
                 fontSize: "16px",
                 color: "#FFD166",
-                align: "center"
-            }).setOrigin(0.5);
+                align: "left"
+            }).setOrigin(0, 0.5);
 
             const intro = this.makeText(
-                VIEW_WIDTH / 2,
-                148,
+                64,
+                132,
                 "Escolha uma camisa, uma calça e um calçado para montar o look da Sofia e clique em TESTAR LOOK.",
                 {
                     fontFamily: FONT_TEXT2,
                     fontSize: "11px",
                     color: "#FFFFFF",
-                    align: "center",
+                    align: "left",
                     lineSpacing: 4,
                     wordWrap: { width: 390 }
                 }
-            ).setOrigin(0.5);
+            ).setOrigin(0, 0.5);
 
             const hintsContainer = this.add.container(0, 0);
             const hintRows = [
@@ -315,10 +330,11 @@
             ];
             let maxRowW = 0;
             hintRows.forEach((row, idx) => {
-                const ry = 186 + idx * 22;
-                const badge = this.add.rectangle(8, ry, 16, 14, row.fill)
+                const ry = 181 + idx * 34;
+                const rowCard = this.add.rectangle(208, ry, 416, 29, COLORS.darkBlue, 1).setStrokeStyle(1, COLORS.pink);
+                const badge = this.add.rectangle(12, ry, 16, 14, row.fill)
                     .setStrokeStyle(1, COLORS.white, 0.85);
-                const sym = this.makeText(8, ry, row.symbol, {
+                const sym = this.makeText(12, ry, row.symbol, {
                     fontFamily: FONT_TEXT1,
                     fontSize: "9px",
                     color: "#FFFFFF"
@@ -335,22 +351,22 @@
                     color: "#FFFFFF"
                 }).setOrigin(0, 0.5);
                 maxRowW = Math.max(maxRowW, 24 + nameText.width + 4 + descText.width);
-                hintsContainer.add([badge, sym, nameText, descText]);
+                hintsContainer.add([rowCard, badge, sym, nameText, descText]);
             });
-            hintsContainer.setX(VIEW_WIDTH / 2 - maxRowW / 2);
+            hintsContainer.setX(64);
 
             const footer = this.makeText(
-                VIEW_WIDTH / 2,
-                266,
+                64,
+                278,
                 "Descubra a combinação secreta para desbloquear o desafio final!",
                 {
                     fontFamily: FONT_TEXT2,
                     fontSize: "11px",
                     color: "#FFFFFF",
-                    align: "center",
+                    align: "left",
                     wordWrap: { width: 390 }
                 }
-            ).setOrigin(0.5);
+            ).setOrigin(0, 0.5);
 
             const startBtn = this.makeButton(VIEW_WIDTH / 2, 332, "COMEÇAR", {
                 width: 150,
@@ -388,11 +404,11 @@
 
             const card = this.add.rectangle(panelX, panelY, panelW, panelH, COLORS.darkBlue, 0.85)
                 .setStrokeStyle(2, COLORS.pink);
-            const header = this.makeText(panelX, 80, "LOOK COMBINADO", {
+            const header = this.makeText(panelX - panelW / 2 + 10, 80, "LOOK COMBINADO", {
                 fontFamily: FONT_TEXT1,
                 fontSize: "10px",
                 color: "#FFB7B2"
-            }).setOrigin(0.5);
+            }).setOrigin(0, 0.5);
 
             const mirrorBg = this.add.rectangle(panelX, 184, 104, 178, 0x26317D, 0.7)
                 .setStrokeStyle(1.5, COLORS.white, 0.35);
@@ -401,13 +417,13 @@
             this.previewSofia = this.add.image(panelX, 184, initialSofiaKey)
                 .setDisplaySize(160, 160);
 
-            this.statusText = this.makeText(panelX, 286, "Escolha as peças e teste!", {
+            this.statusText = this.makeText(panelX - panelW / 2 + 7, 286, "Escolha as peças e teste!", {
                 fontFamily: FONT_TEXT2,
                 fontSize: "10px",
                 color: "#FFFFFF",
-                align: "center",
+                align: "left",
                 wordWrap: { width: panelW - 14 }
-            }).setOrigin(0.5);
+            }).setOrigin(0, 0.5);
 
             this.testButton = this.makeButton(panelX, 332, "TESTAR LOOK", {
                 width: panelW,
@@ -508,17 +524,17 @@
 
             const panel = this.add.rectangle(panelX, panelY, panelW, panelH, COLORS.darkBlue, 0.82)
                 .setStrokeStyle(2, COLORS.pink, 0.85);
-            const header = this.makeText(panelX, 261, "COMBINAÇÕES TESTADAS", {
+            const header = this.makeText(panelX - panelW / 2 + 12, 261, "COMBINAÇÕES TESTADAS", {
                 fontFamily: FONT_TEXT1,
                 fontSize: "9px",
                 color: "#FFB7B2"
-            }).setOrigin(0.5);
+            }).setOrigin(0, 0.5);
 
-            this.historyEmptyText = this.makeText(panelX, 308, "Nenhuma tentativa ainda", {
+            this.historyEmptyText = this.makeText(panelX - panelW / 2 + 12, 308, "Nenhuma tentativa ainda", {
                 fontFamily: FONT_TEXT2,
                 fontSize: "11px",
                 color: "#7E87C4"
-            }).setOrigin(0.5);
+            }).setOrigin(0, 0.5);
 
             this.historyListContainer = this.add.container(0, 0);
             this.playContainer.add([panel, header, this.historyEmptyText, this.historyListContainer]);
@@ -696,7 +712,7 @@
             const totalTested = this.testedMap.size;
             const comboWord = totalTested === 1 ? "combinação" : "combinações";
             const summary = this.makeText(
-                VIEW_WIDTH / 2,
+                48,
                 172,
                 `Você encontrou o look perfeito após testar ${totalTested} ${comboWord}!\n` +
                 "Com 3 camisas, 3 calças e 3 calçados,\nquantos looks diferentes podem ser montados ao todo?",
@@ -704,19 +720,19 @@
                     fontFamily: FONT_TEXT2,
                     fontSize: "13px",
                     color: "#FFFFFF",
-                    align: "center",
+                    align: "left",
                     lineSpacing: 5,
                     wordWrap: { width: VIEW_WIDTH - 96 }
                 }
-            ).setOrigin(0.5);
+            ).setOrigin(0, 0.5);
 
-            const feedbackText = this.makeText(VIEW_WIDTH / 2, 306, "", {
+            const feedbackText = this.makeText(50, 306, "", {
                 fontFamily: FONT_TEXT2,
                 fontSize: "12px",
                 color: "#FFD166",
-                align: "center",
+                align: "left",
                 wordWrap: { width: VIEW_WIDTH - 100 }
-            }).setOrigin(0.5);
+            }).setOrigin(0, 0.5);
 
             this.challengeContainer.add([heading, summary, feedbackText]);
 
@@ -780,7 +796,7 @@
             }).setOrigin(0.5).setDepth(35).setAlpha(0);
             this.tweens.add({ targets: heading, alpha: 1, duration: 500, delay: 300 });
 
-            const formulaBox = this.add.rectangle(VIEW_WIDTH / 2, 108, 290, 44, COLORS.darkBlue, 0.92)
+            const formulaBox = this.add.rectangle(VIEW_WIDTH / 2, 108, 452, 44, COLORS.darkBlue, 0.92)
                 .setStrokeStyle(2, COLORS.gold)
                 .setDepth(35)
                 .setAlpha(0);
@@ -800,42 +816,15 @@
                 ? `${EXPLANATION_TEXT}\n\nVocê ainda descobriu todas as ${TOTAL_COMBINATIONS} combinações únicas!`
                 : EXPLANATION_TEXT;
 
-            const style = {
-                fontFamily: FONT_TEXT2,
-                fontSize: "13px",
-                color: "#FFFFFF",
-                align: "center",
-                lineSpacing: 5,
-                wordWrap: { width: VIEW_WIDTH - 90 }
-            };
-            const probe = this.makeText(0, 0, fullText, style).setVisible(false);
-            const lines = probe.getWrappedText();
-            const lineHeight = probe.height / lines.length;
-            probe.destroy();
-
-            const startY = 148;
-            const firstDelay = 900;
-            const step = 160;
-            let lastTween = null;
-            lines.forEach((line, i) => {
-                if (!line.trim()) return;
-                const text = this.makeText(VIEW_WIDTH / 2, startY + i * lineHeight + 8, line, style)
-                    .setOrigin(0.5, 0).setDepth(35).setAlpha(0);
-                lastTween = this.tweens.add({
-                    targets: text,
-                    alpha: 1,
-                    y: startY + i * lineHeight,
-                    duration: 420,
-                    delay: firstDelay + i * step,
-                    ease: "Sine.easeOut"
-                });
-            });
-
-            const textEnd = startY + lines.length * lineHeight;
-            const buttonY = Math.min(VIEW_HEIGHT - FRAME_INNER - 26, textEnd + 30);
+            const card=this.add.rectangle(272,222,452,152,COLORS.darkBlue,.94).setStrokeStyle(2,COLORS.pink).setDepth(34);
+            const text=this.makeText(64,155,fullText,{fontFamily:FONT_TEXT2,fontSize:"13px",color:"#FFFFFF",align:"left",lineSpacing:3,wordWrap:{width:416}}).setOrigin(0,0).setDepth(35).setAlpha(0);
+            if(text.height>132) text.setScale(132/text.height);
+            const lastTween=this.tweens.add({targets:text,alpha:1,duration:500,delay:900});
+            const firstDelay=900,buttonY=330;
             const showButton = () => {
                 const next = this.makeButton(VIEW_WIDTH / 2, buttonY, "CONTINUAR", {
-                    height: 40,
+                    width: 160,
+                    height: 42,
                     fontSize: "14px",
                     onClick: () => this.close(true)
                 }).setDepth(36).setAlpha(0);
@@ -864,7 +853,7 @@
         }
     }
 
-    window.SofiaMiniUI.install(Minigame2Scene, []);
+    window.SofiaMiniUI.install(Minigame2Scene, ["showInstructions"]);
     window.MINIGAME_SCENES = window.MINIGAME_SCENES || [];
     window.MINIGAME_SCENES.push({ id: "look", key: SCENE_KEY, scene: Minigame2Scene });
 })();

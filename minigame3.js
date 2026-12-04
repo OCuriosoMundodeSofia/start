@@ -212,27 +212,14 @@
             });
             this.keep(title);
 
-            this.keep(this.add.rectangle(VIEW_WIDTH / 2, 195, 430, 180, 0x24316F, 0.9)
-                .setStrokeStyle(2, COLORS.pink));
-
-            this.keep(this.makeText(VIEW_WIDTH / 2, 125, "Como jogar", {
-                fontFamily: FONT_TITLE,
-                fontSize: "14px",
-                color: "#FFB347"
-            }));
-
-            // Usando FONT_TEXT2 (DM Sans) para as instruções longas
-            this.keep(this.makeText(VIEW_WIDTH / 2, 195,
-                `Olhe a imagem e toque em uma das opções lá embaixo.\n\n` +
-                `HOMOGÊNEA: parece ter só uma parte/camada.\n` +
-                `HETEROGÊNEA: dá pra ver duas ou mais partes/camadas.\n\n` +
-                `Depois de escolher, leia a dica. Para passar de fase, acerte tudo!`, {
-                fontFamily: FONT_TEXT2,
-                fontSize: "11px",
-                lineSpacing: 4,
-                wordWrap: { width: 390 }
-            }));
-
+            const rows = ["Olhe a imagem e toque em uma das opções lá embaixo.", "HOMOGÊNEA: parece ter só uma parte/camada.\nHETEROGÊNEA: dá pra ver duas ou mais partes/camadas.", "Depois de escolher, leia a dica. Para passar de fase, acerte tudo!"];
+            rows.forEach((value, i) => {
+                const y = 118 + i * 71;
+                this.keep(this.add.rectangle(272, y, 452, 63, 0x24316F, .94).setStrokeStyle(2, COLORS.pink));
+                this.keep(this.add.rectangle(80, y, 34, 34, 0x4A2066).setStrokeStyle(1, COLORS.pink));
+                this.keep(this.makeText(80, y, String(i + 1), { fontFamily: FONT_TITLE, fontSize: "18px", color: "#FFD166" }));
+                this.keep(this.makeText(108, y, value, { fontFamily: FONT_TEXT2, fontSize: "12px", lineSpacing: 2, wordWrap: { width: 371 }, align: "left" }).setOrigin(0, .5));
+            });
             this.makeButton(VIEW_WIDTH / 2, 333, "COMEÇAR", () => {
                 this.questionIndex = 0;
                 this.score = 0;
@@ -251,22 +238,22 @@
                 fontFamily: FONT_TITLE, fontSize: "16px", color: "#FFFFFF"
             }));
 
-            this.keep(this.makeText(VIEW_WIDTH / 2, 70,
-                `Acertos: ${this.score}   |   Erros: ${this.errors}`, { fontFamily: FONT_TEXT2, fontSize: "11px", color: "#FFB347" }));
+            this.keep(this.makeText(77, 70,
+                `Acertos: ${this.score}   |   Erros: ${this.errors}`, { fontFamily: FONT_TEXT2, fontSize: "11px", color: "#FFB347" }).setOrigin(0, 0.5).setAlign("left"));
 
             // Card e imagem ampliados na tela de seleção
             this.keep(this.add.rectangle(VIEW_WIDTH / 2, 174, 230, 174, 0x24316F, 0.9)
                 .setStrokeStyle(2, COLORS.pink));
             this.addQuestionImage(question, VIEW_WIDTH / 2, 154, 118);
 
-            this.keep(this.makeText(VIEW_WIDTH / 2, 238, question.name, {
+            this.keep(this.makeText(167, 238, question.name, {
                 fontFamily: FONT_TITLE, fontSize: "14px", color: "#FFFFFF",
                 wordWrap: { width: 210 }
-            }));
+            }).setOrigin(0, 0.5).setAlign("left"));
 
-            this.keep(this.makeText(VIEW_WIDTH / 2, 280, "Escolha a classificação:", {
+            this.keep(this.makeText(157, 280, "Escolha a classificação:", {
                 fontFamily: FONT_TEXT1, fontSize: "10px", color: "#FFE7B5"
-            }));
+            }).setOrigin(0, 0.5).setAlign("left"));
 
             this.makeButton(145, 328, "HOMOGÊNEA", () => this.checkAnswer("homogenea"), { width: 135, height: 42 });
             this.makeButton(399, 328, "HETEROGÊNEA", () => this.checkAnswer("heterogenea"), { width: 135, height: 42 });
@@ -309,34 +296,33 @@
                 fontFamily: FONT_TITLE, fontSize: "16px", color: "#FFFFFF"
             }));
 
-            this.keep(this.makeText(VIEW_WIDTH / 2, 74,
+            this.keep(this.makeText(64, 76,
                 correct ? "VOCÊ ACERTOU! +1 PONTO" : "RESPOSTA INCORRETA", {
                 fontFamily: FONT_TEXT2, fontSize: "12px",
                 color: correct ? "#8DFFB2" : "#FFAAAA"
-            }));
+            }).setOrigin(0, 0.5).setAlign("left"));
 
-            this.keep(this.add.rectangle(145, 185, 176, 175, 0x24316F, 0.9)
+            this.keep(this.add.rectangle(272, 190, 452, 208, 0x24316F, 0.9)
                 .setStrokeStyle(2, COLORS.pink));
-            this.addQuestionImage(question, 145, 160, 95);
+            this.addQuestionImage(question, 130, 166, 112);
 
-            this.keep(this.makeText(145, 235, question.name, {
+            this.keep(this.makeText(64, 251, question.name, {
                 fontFamily: FONT_TITLE, fontSize: "11px", color: "#FFFFFF",
-                wordWrap: { width: 155 }
-            }));
+                wordWrap: { width: 134 }
+            }).setOrigin(0, 0.5).setAlign("left"));
 
-            this.keep(this.add.rectangle(378, 185, 280, 175, 0x202B5C, 0.95)
-                .setStrokeStyle(2, correct ? COLORS.green : COLORS.red));
 
-            this.keep(this.makeText(378, 128,
+
+            this.keep(this.makeText(215, 122,
                 question.answer === "homogenea" ? "HOMOGÊNEA" : "HETEROGÊNEA", {
                 fontFamily: FONT_TITLE, fontSize: "13px",
                 color: question.answer === "homogenea" ? "#A9E5FF" : "#FFD18A"
-            }));
+            }).setOrigin(0, 0.5).setAlign("left"));
 
             // Usando FONT_TEXT2 (DM Sans) para o texto explicativo longo
-            this.keep(this.makeText(378, 192, explanation, {
-                fontFamily: FONT_TEXT2, fontSize: "11px", lineSpacing: 4, wordWrap: { width: 238 }
-            }));
+            this.keep(this.makeText(215, 185, explanation, {
+                fontFamily: FONT_TEXT2, fontSize: "11px", lineSpacing: 4, wordWrap: { width: 266 }
+            }).setOrigin(0, 0.5).setAlign("left"));
 
             const label = this.questionIndex === QUESTIONS.length - 1
                 ? "VER RESULTADO" : "PRÓXIMO ITEM";
@@ -362,13 +348,13 @@
             this.keep(this.add.rectangle(VIEW_WIDTH / 2, 190, 420, 170, 0x24316F, 0.9)
                 .setStrokeStyle(2, allCorrect ? COLORS.green : COLORS.orange));
 
-            this.keep(this.makeText(VIEW_WIDTH / 2, 135,
+            this.keep(this.makeText(87, 135,
                 `Pontuação: ${this.score}/${QUESTIONS.length}`, {
                 fontFamily: FONT_TEXT2, fontSize: "16px", color: "#FFFFFF"
-            }));
+            }).setOrigin(0, 0.5).setAlign("left"));
 
             // Usando FONT_TEXT2 (DM Sans) para a mensagem descritiva do resultado
-            this.keep(this.makeText(VIEW_WIDTH / 2, 205,
+            this.keep(this.makeText(87, 205,
                 allCorrect
                     ? "Você classificou todos os itens corretamente!\nA história pode continuar."
                     : "Você precisa acertar todos os itens para avançar.\nTente novamente e revise as explicações!", {
@@ -376,7 +362,7 @@
                 fontSize: "11px",
                 lineSpacing: 5,
                 wordWrap: { width: 370 }
-            }));
+            }).setOrigin(0, 0.5).setAlign("left"));
 
             if (allCorrect) {
                 this.makeButton(VIEW_WIDTH / 2, 322, "CONTINUAR", () => this.close(true), { width: 160, height: 42 });
@@ -398,8 +384,8 @@
             this.input.enabled = false;
             window.SofiaTransitions.minigame(this, () => {
                 this.game.events.emit("minigame:closed", "mixtures", completed);
-            this.scene.stop();
-            this.scene.resume("MainScene");
+                this.scene.stop();
+                this.scene.resume("MainScene");
             });
         }
     }

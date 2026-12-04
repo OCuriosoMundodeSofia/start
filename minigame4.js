@@ -56,39 +56,42 @@
         update() { if (this.keys && Phaser.Input.Keyboard.JustDown(this.keys.esc)) this.close(false); }
         keep(obj) { this.items.push(obj); return obj; }
         clear() { for (const obj of this.items) obj.destroy(); this.items = []; }
-        text(x, y, value, size = 12, font = "DM Sans", color = "#FFFFFF", width = 420, permanent = false) {
+        text(x, y, value, size = 12, font = "DM Sans", color = "#FFFFFF", width = 420, permanent = false, centered = false) {
             const resolution = Math.min(4, Math.max(2, Math.ceil(this.scale.displaySize.width / W * (window.devicePixelRatio || 1))));
-            const t = this.add.text(x, y, value, window.SofiaMiniUI.style({ fontFamily: font, fontSize: `${size}px`, color, align: "center", wordWrap: { width }, lineSpacing: 3 })).setOrigin(.5).setResolution(resolution);
+            const t = this.add.text(x, y, value, window.SofiaMiniUI.style({ fontFamily: font, fontSize: `${size}px`, color, align: centered ? "center" : "left", wordWrap: { width }, lineSpacing: 3 })).setOrigin(centered ? .5 : 0, .5).setResolution(resolution);
             t.texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
             return permanent ? t : this.keep(t);
         }
-        title(value) { return this.text(W / 2, 49, value, 16, "Alagard", "#FFFFFF", 390); }
+        title(value) { return this.text(W / 2, 49, value, 16, "Alagard", "#FFFFFF", 390, false, true); }
         panel(x, y, w, h) { return this.keep(this.add.rectangle(x, y, w, h, C.panel, .94).setStrokeStyle(2, C.pink)); }
         button(x, y, label, w, h, action, permanent = false) {
             const bg = this.textures.exists(BUTTON) ? this.add.nineslice(0, 0, BUTTON, undefined, w, h, 9, 9, 9, 9) : this.add.rectangle(0, 0, w, h, 0xE4C8EF).setStrokeStyle(2, C.white);
-            const t = this.text(0, 0, label, 14, "Pixelify Sans", "#3B0050", w - 12, true);
+            const t = this.text(0, 0, label, 14, "Pixelify Sans", "#3B0050", w - 12, true, true);
             const btn = this.add.container(x, y, [bg, t]).setSize(w, h).setInteractive({ useHandCursor: true });
             btn.on("pointerdown", action);
             return permanent ? btn : this.keep(btn);
         }
         showMenu() {
             this.clear(); this.title("DESCOBRINDO OS ANIMAIS");
-            this.panel(272, 174, 430, 180);
-            this.text(272, 130, "Uma aventura pela biologia", 16, "Alagard", "#FFB347");
-            this.text(272, 186, "Explore as características dos animais e descubra os grupos de vertebrados.", 13, "DM Sans", "#FFFFFF", 350);
+            this.panel(272, 190, 452, 210);
+            const pic=this.keep(this.add.image(410,175,ASSETS.Girafa[0])); pic.setScale(Math.min(118/pic.width,145/pic.height));
+            this.text(64, 117, "Uma aventura pela biologia", 16, "Alagard", "#FFB347",270);
+            this.text(64, 185, "Explore as características dos animais e descubra os grupos de vertebrados.", 13, "DM Sans", "#FFFFFF", 252);
             this.button(272, 319, "COMEÇAR", 150, 42, () => this.showInstructions());
         }
         showInstructions() {
-            this.clear(); this.title("COMO JOGAR"); this.panel(272, 176, 430, 190);
-            this.text(272, 176, "Descubra os animais através das pistas disponíveis sobre o grupo de vertebrados que eles pertencem, seus hábitos alimentares e seus habitats.\n\nEscolha o animal correto. Se errar, tente novamente.", 13, "DM Sans", "#FFFFFF", 380);
+            this.clear(); this.title("COMO JOGAR");
+            const rows=["Descubra os animais através das pistas disponíveis sobre o grupo de vertebrados que eles pertencem, seus hábitos alimentares e seus habitats.","Escolha o animal correto.","Se errar, tente novamente."];
+            rows.forEach((value,i)=>{const y=[130,216,273][i];this.panel(272,y,452,[88,50,50][i]);this.panel(80,y,34,34);this.text(80,y,String(i+1),18,"Alagard","#FFD166",30,false,true);this.text(108,y,value,12,"DM Sans","#FFFFFF",370);});
             this.button(272, 319, "COMEÇAR", 150, 42, () => this.showQuestion());
         }
         showQuestion() {
             this.clear(); this.answered = false; const q = QUESTIONS[this.index];
             this.title(`DESCUBRA O ANIMAL  ${this.index + 1}/${QUESTIONS.length}`);
             this.panel(272, 115, 430, 88);
-            this.text(272, 115, q.pistas, 12, "DM Sans", "#FFFFFF", 400);
-            const status = this.text(272, 343, "Escolha o animal correspondente às pistas.", 11, "Pixelify Sans", "#FFE7B5");
+            this.text(72, 115, q.pistas, 12, "DM Sans", "#FFFFFF", 400);
+            this.text(427, 115, "?", 64, "Alagard", "#FFD166", 80).setFontSize(64);
+            const status = this.text(57, 343, "Escolha o animal correspondente às pistas.", 11, "Pixelify Sans", "#FFE7B5");
             q.opcoes.forEach((name, j) => {
                 const x = j % 2 === 0 ? 160 : 384, y = j < 2 ? 202 : 285;
                 const card = this.panel(x, y, 205, 76).setInteractive({ useHandCursor: true });
@@ -98,7 +101,7 @@
                     pic.setScale(Math.min(110 / pic.width, 48 / pic.height));
                     if (pic.texture) pic.texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
                 }
-                this.text(x, y + 25, name, 12, "DM Sans", "#FFFFFF", 180);
+                this.text(x - 90, y + 25, name, 12, "DM Sans", "#FFFFFF", 180);
                 card.on("pointerdown", () => {
                     if (this.answered) return;
                     if (name !== q.resposta) { status.setText("Resposta incorreta! Tente novamente.").setColor("#FFB7B2"); return; }
@@ -107,16 +110,16 @@
             });
         }
         showFeedback(q) {
-            this.clear(); this.title("VOCÊ ACERTOU!"); this.panel(272, 179, 430, 210);
+            this.clear(); this.title("VOCÊ ACERTOU!"); this.panel(272, 190, 452, 208);
             const [key] = ASSETS[q.nome];
-            if (this.textures.exists(key)) { const pic = this.keep(this.add.image(272, 126, key)); pic.setScale(Math.min(140 / pic.width, 76 / pic.height)); pic.texture.setFilter(Phaser.Textures.FilterMode.LINEAR); }
-            this.text(272, 182, `${q.nome} - ${q.grupo}`, 14, "Alagard", "#FFB347");
-            this.text(272, 230, q.explicacao, 12, "DM Sans", "#FFFFFF", 390);
+            if (this.textures.exists(key)) { const pic = this.keep(this.add.image(130, 190, key)); pic.setScale(Math.min(128 / pic.width, 145 / pic.height)); pic.texture.setFilter(Phaser.Textures.FilterMode.LINEAR); }
+            this.text(215, 119, `${q.nome} - ${q.grupo}`, 14, "Alagard", "#FFB347", 268);
+            this.text(215, 193, q.explicacao, 12, "DM Sans", "#FFFFFF", 268);
             this.button(272, 326, "PRÓXIMO", 160, 42, () => { if (!this.answered) return; this.answered = false; this.index++; if (this.index < QUESTIONS.length) this.showQuestion(); else this.showFinal(); });
         }
         showFinal() {
             this.clear(); this.title("PARABÉNS!"); this.panel(272, 178, 430, 180);
-            this.text(272, 178, "Você concluiu o desafio!\n\nAgora você conhece um pouco mais sobre os animais vertebrados.", 15, "DM Sans", "#FFFFFF", 380);
+            this.text(82, 178, "Você concluiu o desafio!\n\nAgora você conhece um pouco mais sobre os animais vertebrados.", 15, "DM Sans", "#FFFFFF", 380);
             this.button(272, 319, "CONTINUAR", 160, 42, () => this.close(true));
         }
         close(completed) { if (this.closing || window.SofiaTransitions.busy) return; this.closing = true; this.input.enabled = false;
