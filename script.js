@@ -17,7 +17,7 @@
   const RENDER_SCALE = 2;
   window.ZOO_RENDER_SCALE = RENDER_SCALE;
   const PLAYER_SIZE = 24;
-  const PLAYER_SPEED = 60;
+  const PLAYER_SPEED = 90;
 
   const COLORS = {
     blue: 0x2D3A9F,
@@ -457,7 +457,7 @@
           collision: [-0.7, 0, 2, 0.6],
           action: "sandwiches",
           label: "Preparar os sanduíches",
-          interactionRadius: 0.5,
+          interactionRadius: 0.8,
           visualWidth: 80
         }),
         object("obj_hutch", 7.5, 6, 2, 3, { solid: true, collision: [-0.1, 0.4, 1.4, 0.5], depthOffset: 3, visualWidth: 65 }),
@@ -496,7 +496,7 @@
         object("obj_bench_zoo1", 7.2, 10.1, 1, 1, {
           solid: true, collision: [0.04, 0.50, 0.92, 0.43],
           action: "mixtures", label: "Estudar as misturas com as amigas",
-          interactionRadius: 22, depthOffset: 1, visualWidth: 40
+          interactionRadius: 30, depthOffset: 1, visualWidth: 40
         }),
         object("obj_seat_duda", 8.3, 10, 1, 1, {
           solid: true, collision: [0.1, 0.5, 0.2, 0.18], visualWidth: 45
