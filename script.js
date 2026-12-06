@@ -17,7 +17,7 @@
   const RENDER_SCALE = 2;
   window.ZOO_RENDER_SCALE = RENDER_SCALE;
   const PLAYER_SIZE = 24;
-  const PLAYER_SPEED = 90;
+  const PLAYER_SPEED = 75;
 
   const COLORS = {
     blue: 0x2D3A9F,
@@ -457,7 +457,7 @@
           collision: [-0.7, 0, 2, 0.6],
           action: "sandwiches",
           label: "Preparar os sanduíches",
-          interactionRadius: 0.8,
+          interactionRadius: 1.2,
           visualWidth: 80
         }),
         object("obj_hutch", 7.5, 6, 2, 3, { solid: true, collision: [-0.1, 0.4, 1.4, 0.5], depthOffset: 3, visualWidth: 65 }),
@@ -854,7 +854,14 @@
             return;
           }
           if (portal.to === "zoo") {
-            this.transitionToZoo(portal);
+            this.showDialogueSequence([
+              { speaker: "Sofia", text: "Pronto... Acho que não esqueci de nada. Mas e a revisão de hoje?" },
+              { speaker: "Sofia", text: "Eu adoro astronomia, mas sempre me confundo nas aulas de química e biologia." },
+              { speaker: "Sofia", text: "A Duda e a Laysla parecem entender tudo tão rápido..." },
+              { speaker: "Sofia", text: "E se elas acharem que eu não sou tão inteligente quanto elas?" },
+              { speaker: "Sofia", text: "Que vergonha de perguntar alguma coisa e acabar falando besteira..." },
+              { speaker: "Sofia", text: "Melhor eu disfarçar. Vamos lá, Sofia! Elas já estão esperando." }
+            ], () => this.transitionToZoo(portal));
           } else {
             this.loadScenario(portal.to, portal.spawn);
           }
@@ -1486,11 +1493,11 @@
             station.sprite.setTexture("obj_sandwich_station2");
             station.sprite.setDisplaySize(width, height);
           }
-          this.showNotice("Sofia: Prontinho! Sanduíches preparados. Agora posso continuar lendo meu livro na sala.", 4200);
+          this.showNotice("Sofia: Prontinho! Sanduíches preparados. Agora posso montar meu quebra-cabeça na sala.", 4200);
           break;
         case "puzzle":
           if (!this.progress.sandwiches) { this.showNotice("Sofia: Ai, quase esqueci dos sanduíches! Melhor passar na cozinha antes de montar meu quebra-cabeça."); break; }
-          if (this.progress.puzzle) { this.showNotice("Sofia: Adorei montar esse cometa! Agora preciso ir ao quarto trocar de roupa."); break; }
+          if (this.progress.puzzle) { this.showNotice("Sofia: Consegui montar o cometa! Que história incrível a da Caroline Herschel, ela é genial. Quero ser assim no futuro também."); break; }
           this.openMinigame(target.action);
           break;
         case "look":
@@ -1500,7 +1507,7 @@
           break;
         case "phone":
           if (!this.progress.puzzle || !this.progress.look) { this.showNotice(!this.progress.puzzle ? "Sofia: As meninas ainda não ligaram. Vou aproveitar pra montar meu quebra-cabeça na sala!" : "Sofia: As meninas ainda não ligaram. Acho que dá tempo de escolher minha roupa!"); break; }
-          if (this.progress.phone) { this.showNotice("Sofia: Até já, meninas! Estou indo encontrar vocês."); break; }
+          if (this.progress.phone) { this.showNotice("Sofia: Preciso me apressar pra encontrar as meninas!"); break; }
           this.progress.phone = true;
           // Ao pegar o celular, troca somente a textura da mesa do quarto.
           const desk = this.objectInstances.find(item =>
@@ -1515,11 +1522,12 @@
           this.showDialogueSequence([
             { speaker: "Duda", text: "Sofia, onde você tá? Eu e a Laysla já chegamos no zoológico!" },
             { speaker: "Sofia", text: "Ah... Desculpa a demora! Meu pai pediu pra eu passar no mercadinho antes de ir." },
-            { speaker: "Duda", text: "Ah, tá! Quer que a gente vá te encontrar?" },
+            { speaker: "Duda", text: "Ah, tá! Quer que a gente te encontre aí no mercadinho?" },
             { speaker: "Sofia", text: "Não precisa! Já tô indo!" },
-            { speaker: "Duda", text: "Tá bom! Estamos te esperando na mesa do piquenique." },
+            { speaker: "Duda", text: "Tá bom! Estamos te esperando na mesa do piquenique com o pano vermelho." },
             { speaker: "Sofia", text: "Combinado! Até já!" },
-            { speaker: "Sofia", text: "Ai, que vergonha... Como consegui perder tanto a noção do tempo? Melhor eu me apressar!" }
+            { speaker: "Sofia", text: "Ai, que vergonha... Fiquei escolhendo roupa e nem vi a hora passar!" },
+            { speaker: "Sofia", text: "Nem precisava ter inventado aquela desculpa... Melhor eu me apressar!" }
           ]);
           break;
         case "mixtures":
@@ -1592,8 +1600,11 @@
         this.showDialogueSequence([
           { speaker: "Sofia", text: "Meninas! Finalmente encontrei vocês. Trouxe os sanduíches!" },
           { speaker: "Laysla", portrait: "laysla", text: "Ainda bem! Estávamos esperando por você para começar o piquenique." },
-          { speaker: "Duda", portrait: "duda", text: "E já que estamos com tanta comida, que tal descobrir quais são misturas homogêneas e heterogêneas?" },
-          { speaker: "Sofia", text: "Boa ideia! Vamos observar tudo com atenção." }
+          { speaker: "Sofia", text: "Desculpem a demora! Onde posso colocar os sanduíches?" },
+          { speaker: "Laysla", portrait: "laysla", text: "Aqui na mesa! Vamos organizar as comidas e começar nossa revisão." },
+          { speaker: "Duda", portrait: "duda", text: "Trouxe minhas anotações de química e biologia. Podemos começar pelas misturas!" },
+          { speaker: "Sofia", text: "Ah... Misturas! Claro, lembro disso!" },
+          { speaker: "Sofia", text: "(Será que consigo lembrar a diferença? Tomara que elas não percebam...)" }
         ], () => this.playFriendsVideo());
         return;
       }
@@ -1652,12 +1663,20 @@
         ], () => this.startFriendsWalkToGate());
       } else if (minigameId === "animals") {
         this.progress.animals = true;
-        this.playFinalAnimationAndCredits();
+        this.updateMissionPanel();
+        this.showDialogueSequence([
+          { speaker: "Sofia", text: "Meninas, obrigada pela paciência e por me ajudarem hoje!" },
+          { speaker: "Sofia", text: "Eu estava com medo de parecer menos inteligente por não saber tudo sobre as matérias." },
+          { speaker: "Laysla", portrait: "laysla", text: "Amiga, você não precisa saber tudo! Cada uma de nós tem suas próprias habilidades." },
+          { speaker: "Duda", portrait: "duda", text: "É por isso que eu dei a ideia de estudarmos juntas. A gente aprende mais umas com as outras!" },
+          { speaker: "Sofia", text: "É verdade! Não preciso ter todas as respostas para continuar aprendendo." },
+          { speaker: "Laysla", portrait: "laysla", text: "Ainda temos um tempinho. Vamos aproveitar o resto do passeio?" },
+          { speaker: "Duda", portrait: "duda", text: "Vamos! Depois a gente arruma tudo no piquenique e volta pra casa." },
+          { speaker: "Sofia", text: "Combinado! Adorei passar esse dia com vocês!" }
+        ], () => this.playFinalAnimationAndCredits());
       }
     }
 
-    // Após o diálogo de Duda, as amigas saem do banco e seguem o circuito
-    // do parque até a entrada dos animais; Sofia permanece no mapa.
     startFriendsWalkToGate() {
       if (this.friendsWalking || this.friendsAtGate || this.currentMapId !== "zoo") return;
       this.friendsWalking = true;
