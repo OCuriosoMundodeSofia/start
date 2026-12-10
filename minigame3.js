@@ -238,25 +238,45 @@
                 fontFamily: FONT_TITLE, fontSize: "16px", color: "#FFFFFF"
             }));
 
-            this.keep(this.makeText(77, 70,
-                `Acertos: ${this.score}   |   Erros: ${this.errors}`, { fontFamily: FONT_TEXT2, fontSize: "11px", color: "#FFB347" }).setOrigin(0, 0.5).setAlign("left"));
-
-            // Card e imagem ampliados na tela de seleção
-            this.keep(this.add.rectangle(VIEW_WIDTH / 2, 174, 230, 174, 0x24316F, 0.9)
+            // Card do item
+            this.keep(this.add.rectangle(166, 213, 240, 254, 0x24316F, 0.92)
                 .setStrokeStyle(2, COLORS.pink));
-            this.addQuestionImage(question, VIEW_WIDTH / 2, 154, 118);
-
-            this.keep(this.makeText(167, 238, question.name, {
-                fontFamily: FONT_TITLE, fontSize: "14px", color: "#FFFFFF",
-                wordWrap: { width: 210 }
+            this.addQuestionImage(question, 166, 176, 136);
+            this.keep(this.add.rectangle(166, 262, 204, 1, COLORS.pink, 0.35));
+            this.keep(this.makeText(64, 300, question.name, {
+                fontFamily: FONT_TITLE, fontSize: "15px", color: "#FFFFFF",
+                wordWrap: { width: 204 }
             }).setOrigin(0, 0.5).setAlign("left"));
 
-            this.keep(this.makeText(157, 280, "Escolha a classificação:", {
-                fontFamily: FONT_TEXT1, fontSize: "10px", color: "#FFE7B5"
+            // placar
+            this.keep(this.add.rectangle(399, 128, 198, 84, 0x24316F, 0.92)
+                .setStrokeStyle(2, COLORS.pink));
+            this.keep(this.makeText(318, 104, "PLACAR", {
+                fontFamily: FONT_TEXT1, fontSize: "10px", color: "#FFB7B2"
+            }).setOrigin(0, 0.5).setAlign("left"));
+            this.keep(this.add.rectangle(399, 115, 162, 1, COLORS.pink, 0.3));
+
+            this.keep(this.makeText(318, 131, "Acertos", {
+                fontFamily: FONT_TEXT2, fontSize: "12px", color: "#FFFFFF"
+            }).setOrigin(0, 0.5).setAlign("left"));
+            this.keep(this.makeText(480, 131, String(this.score), {
+                fontFamily: FONT_TEXT1, fontSize: "14px", color: "#8DFFB2"
+            }).setOrigin(1, 0.5).setAlign("right"));
+
+            this.keep(this.makeText(318, 152, "Erros", {
+                fontFamily: FONT_TEXT2, fontSize: "12px", color: "#FFFFFF"
+            }).setOrigin(0, 0.5).setAlign("left"));
+            this.keep(this.makeText(480, 152, String(this.errors), {
+                fontFamily: FONT_TEXT1, fontSize: "14px", color: "#FFAAAA"
+            }).setOrigin(1, 0.5).setAlign("right"));
+
+            // area dos botões
+            this.keep(this.makeText(302, 214, "Escolha a classificação:", {
+                fontFamily: FONT_TEXT1, fontSize: "11px", color: "#FFE7B5"
             }).setOrigin(0, 0.5).setAlign("left"));
 
-            this.makeButton(145, 328, "HOMOGÊNEA", () => this.checkAnswer("homogenea"), { width: 135, height: 42 });
-            this.makeButton(399, 328, "HETEROGÊNEA", () => this.checkAnswer("heterogenea"), { width: 135, height: 42 });
+            this.makeButton(399, 257, "HOMOGÊNEA", () => this.checkAnswer("homogenea"), { width: 198, height: 46, fontSize: "13px" });
+            this.makeButton(399, 317, "HETEROGÊNEA", () => this.checkAnswer("heterogenea"), { width: 198, height: 46, fontSize: "13px" });
         }
 
         addQuestionImage(question, x, y, maxSize) {
